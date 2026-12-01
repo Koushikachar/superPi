@@ -5,7 +5,9 @@ export const siteUrl = () => (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localh
 export function pageMeta(a: { title: string; description: string; path: string; absoluteTitle?: boolean; noindex?: boolean }): Metadata {
   const full = a.absoluteTitle ? a.title : `${a.title} · ${SITE_NAME}`;
   return { title: a.absoluteTitle ? { absolute: a.title } : a.title, description: a.description, alternates: { canonical: a.path },
-    openGraph: { title: full, description: a.description, url: a.path, type: "website", siteName: SITE_NAME, locale: "en_IN" }, twitter: { card: "summary_large_image", title: full, description: a.description },
+    // Default share image (the home page card). A page with its own opengraph-image file (pricing, contact) still wins: file metadata has priority.
+    openGraph: { title: full, description: a.description, url: a.path, type: "website", siteName: SITE_NAME, locale: "en_IN", images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: full }] },
+    twitter: { card: "summary_large_image", title: full, description: a.description, images: ["/opengraph-image"] },
     ...(a.noindex ? { robots: { index: false, follow: false } } : {}) };
 }
 /** JSON for a <script type="application/ld+json">. "<" is escaped so page text can never close the script tag. */

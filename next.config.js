@@ -12,7 +12,9 @@ const hostRedirects = () => {
   try { const h = new URL(process.env.NEXT_PUBLIC_SITE_URL || "").hostname; if (!h || h === "localhost" || /^[\d.]+$/.test(h)) return [];
     const other = h.startsWith("www.") ? h.slice(4) : `www.${h}`; return [{ source: "/:path*", has: [{ type: "host", value: other }], destination: `${process.env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, "")}/:path*`, statusCode: 301 }]; } catch { return []; }
 };
-module.exports = { poweredByHeader: false, compress: true, productionBrowserSourceMaps: false, reactStrictMode: true, serverExternalPackages: ["nodemailer"], experimental: { serverActions: { bodySizeLimit: "5mb" }, staleTimes: { dynamic: 30, static: 300 }, optimizePackageImports: ["recharts"] },
+// htmlLimitedBots: put <title>, description, canonical and Open Graph tags in <head> for every visitor. Since Next 15.2 pages that read the URL
+// stream metadata after the body for normal browsers; crawlers and link previews that only read <head> then saw an empty title.
+module.exports = { htmlLimitedBots: /.*/, poweredByHeader: false, compress: true, productionBrowserSourceMaps: false, reactStrictMode: true, serverExternalPackages: ["nodemailer"], experimental: { serverActions: { bodySizeLimit: "5mb" }, staleTimes: { dynamic: 30, static: 300 }, optimizePackageImports: ["recharts"] },
   images: { formats: ["image/webp"], minimumCacheTTL: 60 * 60 * 24 * 30 },
   async redirects() { return [...hostRedirects(), ...moved.map(([source, destination]) => ({ source, destination, statusCode: 301 }))]; },
   async headers() { return [{ source: "/:path*", headers: [

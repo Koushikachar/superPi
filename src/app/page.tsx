@@ -1,7 +1,7 @@
 import Link from "next/link";
 import PublicHeader from "@/components/PublicHeader"; import ChatWidget from "@/components/ChatLazy"; import SiteFooter from "@/components/SiteFooter"; import JsonLd from "@/components/JsonLd"; import { Mark } from "@/components/Logo";
 import { organizationLd, pageMeta } from "@/lib/seo";
-export const metadata = pageMeta({ title: "Superpi: inventory management for ecommerce sellers", absoluteTitle: true, path: "/", description: "Know what's in stock. Manage your ecommerce inventory in one place with Superpi. Free Forever for up to 100 products." });
+export const metadata = pageMeta({ title: "Superpi: inventory management for ecommerce sellers", absoluteTitle: true, path: "/", description: "Know what's in stock. Manage your ecommerce inventory in one place with Superpi and its Business AI Assistant. Free Forever for up to 100 products." });
 
 /* Everything on this page is server-rendered HTML with CSS-only motion: no client JavaScript and no screenshots to download.
    The "product screens" are drawn in markup with example data, so they stay sharp, follow light/dark mode and never go out of date. */

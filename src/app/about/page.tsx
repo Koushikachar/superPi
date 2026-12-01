@@ -1,7 +1,7 @@
 import Link from "next/link";
 import PublicHeader from "@/components/PublicHeader"; import SiteFooter from "@/components/SiteFooter"; import Breadcrumbs from "@/components/Breadcrumbs"; import JsonLd from "@/components/JsonLd"; import { Mark } from "@/components/Logo";
 import { pageMeta, siteUrl } from "@/lib/seo"; import { LEGAL } from "@/lib/legal";
-export const metadata = pageMeta({ title: "About Superpi", description: "Superpi is an AI-powered inventory management platform founded and operated by Direct2Hub Private Limited. Free Forever for up to 100 products.", path: "/about" });
+export const metadata = pageMeta({ title: "About Superpi · AI inventory software for online sellers", absoluteTitle: true, path: "/about", description: "Superpi is an AI-powered inventory management platform founded and operated by Direct2Hub Private Limited. Free Forever for up to 100 products." });
 const I = ({ d }: { d: string }) => <svg aria-hidden viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>;
 const offers: [string, string, string][] = [
   ["Inventory Management", "Maintain organized product information, manage inventory records, track stock quantities, and access inventory-related information from one platform. Superpi is built to reduce the complexity of everyday inventory management.", "M12 3 3 7.5v9L12 21l9-4.5v-9L12 3zM3 7.5l9 4.5 9-4.5M12 12v9"],

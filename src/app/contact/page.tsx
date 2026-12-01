@@ -1,7 +1,7 @@
 import Link from "next/link"; import SiteFooter from "@/components/SiteFooter"; import Breadcrumbs from "@/components/Breadcrumbs"; import JsonLd from "@/components/JsonLd"; import Turnstile from "@/components/Turnstile"; import SubmitButton from "@/components/SubmitButton";
 import PublicHeader from "@/components/PublicHeader";
 import { pageMeta, siteUrl } from "@/lib/seo"; import { LEGAL } from "@/lib/legal"; import { submitContact } from "@/app/actions"; import { inp } from "@/components/ui";
-export const metadata = pageMeta({ title: "Contact us", description: "Questions about Superpi, your account or the Business AI Assistant? Email contact@superpi.space or support@superpi.space, or use the contact form.", path: "/contact" });
+export const metadata = pageMeta({ title: "Contact Superpi · Support for inventory and AI assistant", absoluteTitle: true, path: "/contact", description: "Questions about Superpi, your account or the Business AI Assistant? Email contact@superpi.space or support@superpi.space, or use our contact form." });
 const Icon = ({ d }: { d: string }) => <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={d} /></svg>;
 const channels: { t: string; d: string; mail: string; ic: string }[] = [
   { t: "General Inquiries", d: "Have questions about Superpi, our platform, or available features?", mail: LEGAL.email, ic: "M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.5A8 8 0 1 1 21 12z" },

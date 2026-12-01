@@ -161,6 +161,23 @@ describe("visitor chat on the home page", () => {
   });
 });
 
+describe("SEO limits (2026): every public page", () => {
+  const pages = ["src/app/page.tsx", "src/app/about/page.tsx", "src/app/pricing/page.tsx", "src/app/contact/page.tsx", "src/app/privacy/page.tsx", "src/app/terms/page.tsx", "src/app/login/page.tsx", "src/app/register/page.tsx"];
+  it("has a 50-60 character title and a 120-160 character description", () => {
+    for (const p of pages) { const m = read(p).match(/pageMeta\(\{ title: ("[^"]*"), [^]*?description: ("[^"]*") \}\)/); expect(m, p).toBeTruthy();
+      const title = JSON.parse(m![1]), desc = JSON.parse(m![2]);
+      expect(title.length, `${p} title "${title}"`).toBeGreaterThanOrEqual(50); expect(title.length, `${p} title`).toBeLessThanOrEqual(60);
+      expect(desc.length, `${p} description`).toBeGreaterThanOrEqual(120); expect(desc.length, `${p} description`).toBeLessThanOrEqual(160); }
+  });
+  it("titles are unique, and each page has exactly one <h1>", () => {
+    const titles = pages.map((p) => read(p).match(/pageMeta\(\{ title: "([^"]*)"/)![1]); expect(new Set(titles).size).toBe(titles.length);
+    for (const p of pages.filter((x) => !/login|register|privacy|terms/.test(x))) expect((read(p).match(/<h1[\s>]/g) ?? []).length, p).toBe(1); // login/register get their h1 from AuthCard, privacy/terms from Legal
+  });
+  it("metadata always goes in <head> (not streamed after the body) and every page has a share image", () => {
+    expect(read("next.config.js")).toMatch(/htmlLimitedBots: \/\.\*\//); expect(read("src/lib/seo.ts")).toMatch(/images: \[\{ url: "\/opengraph-image"/);
+  });
+});
+
 describe("Superpi brand", () => {
   it("the product is Superpi everywhere; Direct2Hub appears only as the legal company name", () => { expect(walk("src").filter((f) => /Direct2Hub(?! Private Limited)|Direct<span/.test(read(f)))).toEqual([]); });
   it("About, Contact, Privacy and Terms carry the real company details", async () => {
