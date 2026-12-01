@@ -8,7 +8,7 @@ import AuthCard from "@/components/AuthCard"; import GoogleButton from "@/compon
 import Turnstile from "@/components/Turnstile";
 import PasswordPair from "@/components/PasswordPair";
 import { Err, inp, btn } from "@/components/ui";
-export const metadata = pageMeta({ title: "Create your free account", description: "Create a free Superpi account and start tracking stock, orders and GST invoices for your business in minutes.", path: "/register" });
+export const metadata = pageMeta({ title: "Create your free Superpi account · Up to 100 products", absoluteTitle: true, path: "/register", description: "Create a free Superpi account with email or Google and start tracking stock, orders and GST invoices. Free Forever for up to 100 products." });
 export default async function Register({ searchParams }: { searchParams: Promise<{ e?: string }> }) {
   const { e } = await searchParams;
   if (await getUser()) redirect("/dashboard"); // already signed in

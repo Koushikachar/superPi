@@ -1,7 +1,7 @@
 import Link from "next/link"; import SiteFooter from "@/components/SiteFooter"; import Breadcrumbs from "@/components/Breadcrumbs"; import JsonLd from "@/components/JsonLd"; import { pageMeta, siteUrl } from "@/lib/seo";
 import PublicHeader from "@/components/PublicHeader";
 import { PLANS } from "@/lib/plans";
-export const metadata = pageMeta({ title: "Pricing", description: "Superpi is Free Forever for up to 100 products, with a team of three. Inventory management for ecommerce sellers, with no card needed.", path: "/pricing" });
+export const metadata = pageMeta({ title: "Superpi Pricing · Free Forever for up to 100 products", absoluteTitle: true, path: "/pricing", description: "Superpi is Free Forever for up to 100 products, with a team of three. Inventory management for ecommerce sellers, with no card needed." });
 const included = ["Stock that never oversells, with a full ledger", "Sales orders, GST invoices and credit notes", "Purchase orders, goods receipts and supplier bills", "Returns inspection (restock or set aside damaged)", "Customer price lists", "Delivery challan, shipping and tracking details", "Reports: stock value, aging, GST summary, reorder suggestions", "CSV import and export, team roles and an audit trail"];
 const faq = [
   ["Is it really free?", "Yes. Superpi is free for every seller during launch, for up to 100 products. No card is needed to sign up."],

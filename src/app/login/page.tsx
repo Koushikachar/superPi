@@ -8,7 +8,7 @@ import AuthCard from "@/components/AuthCard"; import GoogleButton from "@/compon
 import Turnstile from "@/components/Turnstile";
 import PasswordInput from "@/components/PasswordInput";
 import { Err, inp, btn } from "@/components/ui";
-export const metadata = pageMeta({ title: "Sign in", description: "Sign in to Superpi to manage your stock, orders, purchases and returns.", path: "/login" });
+export const metadata = pageMeta({ title: "Sign in to Superpi · Inventory management for sellers", absoluteTitle: true, path: "/login", description: "Sign in to Superpi to manage your stock, orders, purchases and returns, and ask the Business AI Assistant about your own inventory data." });
 export default async function Login({ searchParams }: { searchParams: Promise<{ e?: string }> }) {
   const { e } = await searchParams;
   if (await mfaPending()) redirect("/mfa"); // password accepted, code still needed
