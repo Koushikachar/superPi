@@ -16,7 +16,7 @@ const TOPICS: [RegExp, () => string][] = [
   [/purchase|supplier|vendor|grn|goods receipt|bill|payable/i, () => "Yes: purchase orders, goods receipts, supplier bills, and a payables aging report."],
   [/return|refund|inspect|damag/i, () => "Returns are supported with an inspection step, so good units go back to stock and damaged ones don't."],
   [/report|analytic|aging|summary|dashboard/i, () => "Reports include stock value, receivables and payables aging, GST summary and reorder suggestions, plus a dashboard."],
-  [/api|webhook|integrat|shopify|razorpay|connect|zapier/i, () => "Connections to Amazon, Flipkart, Meesho and Shopify, plus webhooks and automations, are coming soon. Today you can import and export products as CSV."],
+  [/api|webhook|integrat|shopify|amazon|flipkart|meesho|razorpay|connect|zapier/i, () => "You can connect Shopify: orders come in as drafts and your products show next to your stock. Superpi only reads from it. For Meesho, upload its orders file on the Integrations page. One-click Amazon and Flipkart connections, webhooks and automations are coming soon."],
   [/import|export|csv|excel|sheet|upload/i, () => "You can import products from CSV and export your data as CSV."],
   [/\bai\b|assistant|chatbot|gpt|describe|description/i, () => "The built-in assistant answers questions about your own stock, orders, customers and sales, and writes product descriptions. Product Intelligence explains each product's numbers."],
   [/mobile|phone|android|iphone|app\b|install|pwa/i, () => "It is a web app that works on phones, and you can add it to your home screen."],

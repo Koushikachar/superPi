@@ -13,7 +13,7 @@ import { buildInvoice, GSTIN_RE, GST_RATES, listPrice, invNo, type InvLine } fro
 import { checkLimit } from "@/lib/plan"; import { uploadImage, imagesReady } from "@/lib/images";
 import { cookies, headers } from "next/headers";
 import { randomBytes, createHash } from "crypto";
-import { sendMail } from "@/lib/mail"; import { emailInvoicePdf, emailPurchaseOrderPdf } from "@/lib/docmail"; import { inviteEmail, shippedEmail, reminderEmail, contactEmail } from "@/lib/emailTemplate"; import { emit, emitOrder, resolveSafe, deliver, newSecret, EVENT_KEYS } from "@/lib/webhooks"; import { OPS } from "@/lib/rules"; import { firstUse } from "@/lib/idempotency"; import { CODES, invoiceFx } from "@/lib/currency"; import { fulfilBackorders, tryReserve, canDispatch } from "@/lib/backorders"; import { encrypt, encryptionReady } from "@/lib/secrets"; import { newKey } from "@/lib/apikeys"; import { validShop, pingShopify, syncShopify } from "@/lib/shopify";
+import { sendMail } from "@/lib/mail"; import { emailInvoicePdf, emailPurchaseOrderPdf } from "@/lib/docmail"; import { inviteEmail, shippedEmail, reminderEmail, contactEmail } from "@/lib/emailTemplate"; import { emit, emitOrder, resolveSafe, deliver, newSecret, EVENT_KEYS } from "@/lib/webhooks"; import { OPS } from "@/lib/rules"; import { firstUse } from "@/lib/idempotency"; import { CODES, invoiceFx } from "@/lib/currency"; import { fulfilBackorders, tryReserve, canDispatch } from "@/lib/backorders"; import { encrypt, encryptionReady } from "@/lib/secrets"; import { newKey } from "@/lib/apikeys"; import { validShop, pingShopify, cleanShop } from "@/lib/shopify";
 import { getUser } from "@/lib/auth"; import { allow as rateAllow, clientIp } from "@/lib/ratelimit";
 import { sbServer } from "@/lib/supabase";
 import type { Role } from "@prisma/client";
@@ -853,17 +853,13 @@ export async function deleteCarrier(fd: FormData) { const c = await guard(["OWNE
 const NEEDKEY = "Set APP_ENC_KEY on the server first (openssl rand -base64 32) so credentials can be stored encrypted";
 export async function saveShopify(fd: FormData) {
   const c = await guard(["OWNER"], "/integrations"); if (!encryptionReady()) fail("/integrations", NEEDKEY);
-  const shop = String(fd.get("shop") ?? "").trim().toLowerCase().replace(/^https?:\/\//, "").replace(/\/.*$/, ""), token = String(fd.get("token") ?? "").trim();
+  const shop = cleanShop(fd.get("shop")), token = String(fd.get("token") ?? "").trim();
   if (!validShop(shop) || token.length < 10) fail("/integrations", "Enter your store address (mystore.myshopify.com) and the Admin API access token");
   let bad = ""; try { await pingShopify(shop, token); } catch (e: any) { bad = e.message; } if (bad) fail("/integrations", bad);
   await db.connection.upsert({ where: { orgId_provider: { orgId: c.orgId, provider: "SHOPIFY" } }, update: { config: { shop }, secretEnc: encrypt(token), lastError: null }, create: { orgId: c.orgId, provider: "SHOPIFY", config: { shop }, secretEnc: encrypt(token) } });
   await db.auditLog.create({ data: { orgId: c.orgId, actorId: c.user.id, action: "connection.saved", detail: { provider: "SHOPIFY", shop } } }); revalidatePath("/integrations"); redirect("/integrations");
 }
 export async function deleteConnection(fd: FormData) { const c = await guard(["OWNER"], "/integrations"), prov = String(fd.get("provider")); await db.connection.deleteMany({ where: { orgId: c.orgId, provider: prov } }); await db.auditLog.create({ data: { orgId: c.orgId, actorId: c.user.id, action: "connection.removed", detail: { provider: prov } } }); revalidatePath("/integrations"); redirect("/integrations"); }
-export async function syncShopifyNow() {
-  const c = await guard(["OWNER"], "/integrations"), r = await syncShopify(c.orgId); revalidatePath("/orders"); revalidatePath("/integrations");
-  if (r.error) fail("/integrations", `Shopify sync: ${r.error}${r.created ? ` (imported ${r.created} first)` : ""}`); redirect(`/orders?ok=${encodeURIComponent(`Imported ${r.created} Shopify order(s) as drafts. ${r.skipped} skipped because a SKU didn't match or the currency isn't rupees.`)}`);
-}
 export async function setLowStockAlerts(fd: FormData) {
   const c = await guard(["OWNER"], "/settings"), email = z.string().trim().email().optional().or(z.literal("")).safeParse(fd.get("alertEmail")); if (!email.success) fail("/settings", "Enter a valid email address");
   await db.organization.update({ where: { id: c.orgId }, data: { lowStockEmails: fd.get("lowStockEmails") === "on", alertEmail: email.data || null } }); revalidatePath("/settings"); done("Low-stock alert settings saved.");

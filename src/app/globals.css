@@ -22,6 +22,10 @@
   label > input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), label > select, label > textarea, label > .field-wrap { margin-top: .25rem; }
   h1, h2, h3 { letter-spacing: -0.015em; }
 }
+/* Scrollbars match the page: the thick white default looked broken on the dark sidebar */
+* { scrollbar-width: thin; scrollbar-color: rgb(var(--ink) / .25) transparent; }
+.glass-dark { scrollbar-color: rgba(255,255,255,.25) transparent; }
+html { scrollbar-gutter: stable; }
 @layer components {
   .glass { @apply rounded-2xl border border-edge/60 bg-surface/55 backdrop-blur-2xl; box-shadow: 0 8px 32px rgba(20,22,47,.07), inset 0 1px 0 rgba(255,255,255,.85); }
   .dark .glass { box-shadow: 0 8px 32px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.06); }

@@ -1,8 +1,8 @@
 // Google Analytics hosts are allowed in the CSP only when a (valid) measurement ID is configured.
 const ga = /^G-[A-Z0-9]{4,14}$/.test(process.env.NEXT_PUBLIC_GA_ID || "");
-const csp = ["default-src 'self'", `script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://checkout.razorpay.com${ga ? " https://www.googletagmanager.com" : ""}`, "style-src 'self' 'unsafe-inline'", `img-src 'self' data: blob: https://res.cloudinary.com https://*.razorpay.com${ga ? " https://*.google-analytics.com https://*.googletagmanager.com" : ""}`, "font-src 'self' data:",
+const csp = ["default-src 'self'", `script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://checkout.razorpay.com${ga ? " https://www.googletagmanager.com" : ""}`, "style-src 'self' 'unsafe-inline'", `img-src 'self' data: blob: https://res.cloudinary.com https://*.razorpay.com https://m.media-amazon.com https://*.flixcart.com https://cdn.shopify.com${ga ? " https://*.google-analytics.com https://*.googletagmanager.com" : ""}`, "font-src 'self' data:",
   `connect-src 'self' https://*.supabase.co https://challenges.cloudflare.com https://*.razorpay.com${ga ? " https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com" : ""}`, "frame-src https://challenges.cloudflare.com https://api.razorpay.com https://checkout.razorpay.com", "frame-ancestors 'none'", "base-uri 'self'",
-  "form-action 'self' https://*.supabase.co https://accounts.google.com https://checkout.stripe.com https://rzp.io https://*.razorpay.com", "object-src 'none'"].join("; ");
+  "form-action 'self' https://*.supabase.co https://accounts.google.com https://checkout.stripe.com https://rzp.io https://*.razorpay.com https://*.myshopify.com https://*.shopify.com", "object-src 'none'"].join("; ");
 
 // Permanent (301) redirects for old or guessable URLs, so links and search rankings carry over to the real page.
 const moved = [["/home", "/"], ["/index", "/"], ["/signup", "/register"], ["/sign-up", "/register"], ["/get-started", "/register"], ["/signin", "/login"], ["/sign-in", "/login"], ["/price", "/pricing"], ["/plans", "/pricing"], ["/plan", "/pricing"],

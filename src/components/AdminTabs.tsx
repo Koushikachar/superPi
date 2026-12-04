@@ -1,5 +1,5 @@
 import Link from "next/link";
-const tabs = [["Overview", "/admin"], ["Organizations", "/admin/orgs"], ["Subscriptions", "/admin/subscriptions"], ["Messages", "/admin/messages"], ["Users", "/admin/users"], ["Audit log", "/admin/audit"]];
+const tabs = [["Overview", "/admin"], ["Health", "/admin/health"], ["Organizations", "/admin/orgs"], ["Subscriptions", "/admin/subscriptions"], ["Messages", "/admin/messages"], ["Users", "/admin/users"], ["Audit log", "/admin/audit"]];
 export default function AdminTabs({ current }: { current: string }) {
   return <nav aria-label="Admin sections" className="glass flex w-fit max-w-full gap-1 overflow-x-auto p-1.5">{tabs.map(([n, h]) =>
     <Link key={n} href={h} className={`whitespace-nowrap rounded-xl px-4 py-1.5 text-sm transition ${current === n ? "bg-navy text-white dark:bg-brand" : "hover:bg-surface/60"}`}>{n}</Link>)}</nav>;

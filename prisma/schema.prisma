@@ -73,6 +73,7 @@ model Organization {
   apiKeys       ApiKey[]
   carriers      Carrier[]
   connections   Connection[]
+  watched       WatchedAsin[]
   lowStockEmails Boolean       @default(true)
   backorders    Boolean        @default(false)
   bundleParts   BundleComponent[]
@@ -832,4 +833,31 @@ model IdempotencyKey {
 
   @@unique([orgId, key])
   @@index([createdAt])
+}
+
+/// A product (Amazon ASIN) a seller is watching, and one saved price per day for it.
+model WatchedAsin {
+  id        String       @id @default(cuid())
+  orgId     String
+  asin      String
+  title     String
+  imageUrl  String?
+  cost      Decimal?     @db.Decimal(12, 2)
+  createdAt DateTime     @default(now())
+  org       Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  prices    AsinPrice[]
+
+  @@unique([orgId, asin])
+}
+
+model AsinPrice {
+  id      String      @id @default(cuid())
+  watchId String
+  day     DateTime    @db.Date
+  price   Decimal?    @db.Decimal(12, 2)
+  rank    Int?
+  sellers Int?
+  watch   WatchedAsin @relation(fields: [watchId], references: [id], onDelete: Cascade)
+
+  @@unique([watchId, day])
 }

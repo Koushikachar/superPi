@@ -6,9 +6,9 @@ import TransitionLink, { ViewTransitionGate } from "./TransitionLink"; import Co
 
 /** Sidebar sections. Items in SOON are on the way: they open a "coming soon" page and carry a glowing chip. */
 const SECTIONS: [string, string[]][] = [["", ["Dashboard", "Notifications"]], ["Stock", ["Products", "Inventory", "Warehouses", "Assembly", "Batches & serials", "Counts"]],
-  ["Sales", ["Orders", "Invoices", "Customers", "Returns"]], ["Buying", ["Purchases", "Receipts", "Supplier bills", "Suppliers"]], ["Insights", ["Analytics", "Reports"]],
-  ["Coming soon", ["Research", "Integrations", "Webhooks", "Automations"]], ["", ["Settings"]]];
-const SOON = new Set(["Research", "Integrations", "Webhooks", "Automations"]);
+  ["Sales", ["Orders", "Invoices", "Customers", "Returns", "Integrations"]], ["Buying", ["Purchases", "Receipts", "Supplier bills", "Suppliers"]], ["Insights", ["Analytics", "Reports", "Research"]],
+  ["Coming soon", ["Webhooks", "Automations"]], ["", ["Settings"]]];
+const SOON = new Set(["Webhooks", "Automations"]);
 const nav = SECTIONS.flatMap(([, items]) => items);
 // Menu label -> route, where they differ. "Supplier bills" = what you owe suppliers.
 const ROUTE: Record<string, string> = { Dashboard: "/dashboard", "Supplier bills": "/bills", "Batches & serials": "/traceability" };

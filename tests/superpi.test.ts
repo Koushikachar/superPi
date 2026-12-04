@@ -40,7 +40,7 @@ describe("free plan for everyone", () => {
 });
 
 describe("paused and removed areas", () => {
-  for (const r of ["research", "integrations", "webhooks", "automations"]) it(`${r} shows "coming soon"`, () => expect(read(`src/app/(app)/${r}/layout.tsx`)).toMatch(/ComingSoon/));
+  for (const r of ["webhooks", "automations"]) it(`${r} shows "coming soon"`, () => expect(read(`src/app/(app)/${r}/layout.tsx`)).toMatch(/ComingSoon/));
   for (const r of ["intelligence", "subscription"]) it(`${r} redirects away`, () => expect(read(`src/app/(app)/${r}/layout.tsx`)).toMatch(/redirect\(/));
   it("the business assistant is back (chat bubble + /assistant), product intelligence (PI) stays hidden", () => {
     expect(existsSync("src/app/(app)/assistant/layout.tsx")).toBe(false); const c = read("src/components/AppChrome.tsx");
@@ -136,7 +136,7 @@ describe("assistant tells the truth about the plan", () => {
       const a = siteAnswer(q); expect(a, q).not.toMatch(/Growth|Scale|Razorpay|payment link|₹999|Stripe/);
     }
     expect(siteAnswer("how much does it cost?")).toMatch(/Free Forever.*100 products/);
-    expect(siteAnswer("integrations?")).toMatch(/coming soon/);
+    expect(siteAnswer("integrations?")).toMatch(/connect Shopify.*only reads.*Meesho.*orders file.*Amazon and Flipkart connections.*coming soon/);
     expect(siteFacts()).not.toMatch(/Growth|Scale|Razorpay|Stripe/); expect(siteFacts()).toMatch(/no paid plans/);
   });
 });

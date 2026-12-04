@@ -10,7 +10,7 @@ const src = walk("src").map(norm), read = (f: string) => readFileSync(f, "utf8")
 const routes = src.filter((f) => /\/api\/.*\/route\.ts$/.test(f));
 
 // What each API route must do before touching data: signed-in session, API key, cron secret, a verified provider signature, or a provider re-check.
-const PROOF = /\b(ctx\(|ownerOrError\(|apiAuth\(|bearerOk\(|verifyRazorpayWebhook\(|verifyStripeSignature\(|verifyRazorpayLink\(|verifyRazorpayOrder\(|verifyRazorpaySubscription\(|getStripeSession\(|getUser\()/;
+const PROOF = /\b(ctx\(|ownerOrError\(|apiAuth\(|bearerOk\(|verifyRazorpayWebhook\(|verifyStripeSignature\(|verifyRazorpayLink\(|verifyRazorpayOrder\(|verifyRazorpaySubscription\(|verifyShopifyRequest\(|verifyShopifyWebhook\(|getStripeSession\(|getUser\()/;
 describe("API routes", () => {
   it("finds the routes", () => { expect(routes.length).toBeGreaterThan(15); });
   // The only route open to anyone: the website chat. It is allowed because it never reads an account's data (no database, no session) and is rate limited per visitor.
@@ -19,7 +19,7 @@ describe("API routes", () => {
   it("the one public route (website chat) touches no account data and is rate limited", () => { for (const f of PUBLIC) { const t = read(f); expect(/@\/lib\/(db|ctx|auth)\b/.test(t), f).toBe(false); expect(t.includes("allow("), f).toBe(true); expect(t.includes("siteFacts()"), f).toBe(true); } });
   it("cron routes use the constant-time bearer check", () => { for (const f of routes.filter((r) => r.includes("/api/cron/"))) { const t = read(f); expect(t.includes("bearerOk(req)"), f).toBe(true); expect(/CRON_SECRET/.test(t.replace(/\/\*\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "")), `${f} compares the secret itself`).toBe(false); } });
   it("signed-in downloads set no-store so a shared cache can't keep them", () => { for (const f of routes.filter((r) => /\/(export|eway)\//.test(r) || /export\/route/.test(r))) expect(read(f).includes("no-store"), f).toBe(true); });
-  it("webhooks from providers read the raw body once and verify the signature before parsing", () => { for (const f of routes.filter((r) => /webhook/.test(r) && !r.includes("/cron/"))) { const t = read(f), v = t.search(/verify(Razorpay|Stripe)/), j = t.indexOf("JSON.parse"); expect(v, f).toBeGreaterThan(-1); expect(v < j, `${f} parses before verifying`).toBe(true); } });
+  it("webhooks from providers read the raw body once and verify the signature before parsing", () => { for (const f of routes.filter((r) => /webhook/.test(r) && !r.includes("/cron/"))) { const t = read(f), v = t.search(/verify(Razorpay|Stripe|Shopify)/), j = t.indexOf("JSON.parse"); expect(v, f).toBeGreaterThan(-1); expect(v < j, `${f} parses before verifying`).toBe(true); } });
 });
 describe("admin area", () => {
   it("every admin page and action starts with adminGuard()", () => { const files = src.filter((f) => f.includes("(app)/admin/") && /(page|actions)\.tsx?$/.test(f)); expect(files.length).toBeGreaterThan(5); expect(files.filter((f) => !read(f).includes("adminGuard("))).toEqual([]); });
