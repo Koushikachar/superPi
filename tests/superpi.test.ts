@@ -40,13 +40,13 @@ describe("free plan for everyone", () => {
 });
 
 describe("paused and removed areas", () => {
-  for (const r of ["webhooks", "automations"]) it(`${r} shows "coming soon"`, () => expect(read(`src/app/(app)/${r}/layout.tsx`)).toMatch(/ComingSoon/));
+  for (const r of ["webhooks"]) it(`${r} shows "coming soon"`, () => expect(read(`src/app/(app)/${r}/layout.tsx`)).toMatch(/ComingSoon/));
   for (const r of ["intelligence", "subscription"]) it(`${r} redirects away`, () => expect(read(`src/app/(app)/${r}/layout.tsx`)).toMatch(/redirect\(/));
   it("the business assistant is back (chat bubble + /assistant), product intelligence (PI) stays hidden", () => {
     expect(existsSync("src/app/(app)/assistant/layout.tsx")).toBe(false); const c = read("src/components/AppChrome.tsx");
     expect(c).toMatch(/<ChatWidget mode="app"/); expect(c).not.toMatch(/PiButton|\/intelligence/);
   });
-  it("Settings has no exchange rates, sample data or online payments", () => { const s = read("src/app/(app)/settings/page.tsx"); for (const x of ["setRate", "loadSample", "saveGateway", "Exchange rates", "Razorpay"]) expect(s.includes(x), x).toBe(false); });
+  it("Settings has no exchange rates or online payments; sample data is back as the demo (owner only)", () => { const s = read("src/app/(app)/settings/page.tsx"); for (const x of ["setRate", "saveGateway", "Exchange rates", "Razorpay"]) expect(s.includes(x), x).toBe(false); expect(s).toMatch(/isOwner && <Section id="demo"/); });
   it("the daily job sends no plan-renewal emails", () => expect(read("src/app/api/cron/daily/route.ts")).not.toMatch(/from "\.\.\/billing\/route"/));
 });
 

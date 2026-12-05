@@ -14,11 +14,11 @@ export async function loadDemo(orgId: string, actorId: string) {
   const X: Record<string, { hsn: string; tax: number; unit: string; desc: string; group?: string; variant?: string }> = {
     "TEE-M": { hsn: "6109", tax: 5, unit: "pcs", desc: "Soft 180 GSM combed-cotton round-neck tee. Pre-shrunk, unisex fit.", group: "Demo · Cotton Tee", variant: "Medium" },
     "TEE-L": { hsn: "6109", tax: 5, unit: "pcs", desc: "Soft 180 GSM combed-cotton round-neck tee. Pre-shrunk, unisex fit.", group: "Demo · Cotton Tee", variant: "Large" },
-    MUG: { hsn: "7323", tax: 12, unit: "pcs", desc: "350 ml double-wall stainless steel mug that keeps drinks hot for 4 hours." },
-    BAG: { hsn: "4202", tax: 12, unit: "pcs", desc: "Heavy canvas tote bag with reinforced straps and an inner pocket." },
-    CAP: { hsn: "6505", tax: 12, unit: "pcs", desc: "Adjustable cotton cap with a curved brim and metal buckle." },
+    MUG: { hsn: "7323", tax: 5, unit: "pcs", desc: "350 ml double-wall stainless steel mug that keeps drinks hot for 4 hours." },
+    BAG: { hsn: "4202", tax: 18, unit: "pcs", desc: "Heavy canvas tote bag with reinforced straps and an inner pocket." },
+    CAP: { hsn: "6505", tax: 5, unit: "pcs", desc: "Adjustable cotton cap with a curved brim and metal buckle." },
     BTL: { hsn: "7323", tax: 18, unit: "pcs", desc: "750 ml leak-proof insulated water bottle, BPA free." },
-    NTB: { hsn: "4820", tax: 12, unit: "pcs", desc: "A5 ruled notebook, 160 pages of 80 GSM paper." },
+    NTB: { hsn: "4820", tax: 5, unit: "pcs", desc: "A5 ruled notebook, 160 pages of 80 GSM paper." },
     PEN: { hsn: "9608", tax: 18, unit: "pack", desc: "Pack of 10 smooth gel pens, 0.5 mm blue ink." } };
   const ids: string[] = [];
   await db.$transaction(async (tx) => {

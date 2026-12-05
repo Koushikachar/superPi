@@ -1,5 +1,5 @@
 import SubmitButton from "@/components/SubmitButton";
-import { randomUUID } from "crypto"; import { CODES } from "@/lib/currency";
+import { randomUUID } from "crypto";
 import { Shell } from "@/components/Shell"; import { Err, Panel, Table, inp, btn, ghost } from "@/components/ui";
 import { db } from "@/lib/db"; import { ctx } from "@/lib/ctx"; import { addCustomer, addPriceList, deletePriceList } from "@/app/actions"; import { STATES } from "@/lib/gst";
 export const dynamic = "force-dynamic";
@@ -12,7 +12,7 @@ export default async function Customers({ searchParams }: { searchParams: Promis
       <label className="text-sm">GSTIN (optional)<input name="gstin" maxLength={15} placeholder="29ABCDE1234F1Z5" className={inp} /></label>
       <label className="text-sm">State<select name="state" defaultValue="" className={inp}><option value="">Not set</option>{STATES.map(s => <option key={s}>{s}</option>)}</select></label>
       <label className="text-sm">Address<input name="address" className={inp} /></label>
-      <label className="text-sm">Currency<select name="currency" defaultValue="INR" className={inp}>{CODES.map(x => <option key={x}>{x}</option>)}</select></label>
+
       <label className="text-sm">Price list<select name="priceListId" defaultValue="" className={inp}><option value="">Standard prices</option>{pls.map(l => <option key={l.id} value={l.id}>{l.name} ({pct(l.percent)})</option>)}</select></label>
       <div className="self-end"><SubmitButton className={btn}>Save customer</SubmitButton></div></form>
       <p className="mt-2 text-xs text-ink/70">Customers in a different state from your business get IGST on invoices; the same state gets CGST + SGST. A price list changes the price new orders for that customer start with.</p></Panel>

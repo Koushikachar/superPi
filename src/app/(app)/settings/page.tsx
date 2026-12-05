@@ -1,7 +1,7 @@
 import Link from "next/link";
 import SubmitButton from "@/components/SubmitButton"; import TeamRow from "@/components/TeamRow";
 import { Err, inp, btn, ghost } from "@/components/ui";
-import { db } from "@/lib/db"; import { usage } from "@/lib/plan"; import { ctx } from "@/lib/ctx"; import { inviteStaff, setOrg, changeRole, removeMember, cancelInvite, updateOrgProfile, setLowStockAlerts, setBackorders } from "@/app/actions";
+import { db } from "@/lib/db"; import { usage } from "@/lib/plan"; import { ctx } from "@/lib/ctx"; import { inviteStaff, setOrg, changeRole, removeMember, cancelInvite, updateOrgProfile, setLowStockAlerts, setBackorders, loadSample, removeSample } from "@/app/actions"; import ConfirmSubmit from "@/components/ConfirmSubmit";
 import { STATES } from "@/lib/gst";
 const STAFF_ROLES = ["INVENTORY_MANAGER", "ORDER_STAFF", "ACCOUNTANT", "ANALYST"] as const;
 const ROLE_LABEL: Record<string, string> = { OWNER: "Owner", INVENTORY_MANAGER: "Inventory manager", ORDER_STAFF: "Order staff", ACCOUNTANT: "Accountant", ANALYST: "Analyst" };
@@ -22,11 +22,11 @@ const Section = ({ id, icon, title, desc, aside, children }: { id: string; icon:
 export const dynamic = "force-dynamic";
 export default async function Settings({ searchParams }: { searchParams: Promise<{ e?: string; ok?: string }> }) {
   const c = await ctx(), { e, ok } = await searchParams, isOwner = c.role === "OWNER";
-  const [u, org, staff, pend] = await Promise.all([usage(c.orgId), db.organization.findUnique({ where: { id: c.orgId }, select: { gstin: true, state: true, address: true, lowStockEmails: true, alertEmail: true, backorders: true } }),
+  const [u, org, staff, pend, demo] = await Promise.all([usage(c.orgId), db.organization.findUnique({ where: { id: c.orgId }, select: { gstin: true, state: true, address: true, lowStockEmails: true, alertEmail: true, backorders: true } }),
     db.membership.findMany({ where: { orgId: c.orgId }, select: { id: true, role: true, userId: true, user: { select: { email: true, name: true } } }, orderBy: { role: "asc" } }),
-    db.invitation.findMany({ where: { orgId: c.orgId, usedAt: null, expiresAt: { gt: new Date() } }, select: { id: true, email: true, role: true, expiresAt: true } })]);
+    db.invitation.findMany({ where: { orgId: c.orgId, usedAt: null, expiresAt: { gt: new Date() } }, select: { id: true, email: true, role: true, expiresAt: true } }), db.product.count({ where: { orgId: c.orgId, sku: { startsWith: "DEMO-" } } })]);
   const owners = staff.filter((s) => s.role === "OWNER"), members = staff.filter((s) => s.role !== "OWNER"), seatsLeft = Math.max(0, u.members - u.memberCount), me = c.user.name || c.user.email;
-  const menu: [string, string][] = [["plan", "Plan"], ["team", "Team"], ...(isOwner ? [["business", "Business details"], ["alerts", "Alerts & orders"]] as [string, string][] : []), ["orgs", "Organizations"]];
+  const menu: [string, string][] = [["plan", "Plan"], ["team", "Team"], ...(isOwner ? [["business", "Business details"], ["alerts", "Alerts & orders"], ["demo", "Sample data"]] as [string, string][] : []), ["orgs", "Organizations"]];
   return <>
     <h1 className="animate-rise text-[28px] font-bold leading-tight tracking-tight md:text-4xl">Settings</h1>
     <div className="mt-4 space-y-3 md:mt-6"><Err e={e} />{ok && <p role="status" className="animate-pop rounded-xl bg-brand/10 px-4 py-2 text-sm text-brand">{ok}</p>}</div>
@@ -83,6 +83,9 @@ export default async function Settings({ searchParams }: { searchParams: Promise
             <form action={setBackorders} className="grid content-start gap-3 rounded-2xl border border-edge/60 bg-surface/40 p-4 text-sm"><p className="text-base font-medium">Backorders</p>
               <label className="flex items-start gap-2"><input type="checkbox" name="backorders" defaultChecked={org?.backorders ?? false} className="mt-0.5" />Let an order be confirmed when stock is short. It waits, holding no stock, and is filled automatically, oldest first, when goods arrive.</label><div><SubmitButton className={btn}>Save</SubmitButton></div></form>
           </div></Section>}
+        {isOwner && <Section id="demo" icon={ICON.plan} title="Sample data" desc="Try every screen with a ready-made shop before adding your own products.">
+          {demo ? <form action={removeSample} className="flex flex-wrap items-center gap-3"><p className="text-sm">Sample data is loaded: everything named &quot;Demo&quot; or with a DEMO- SKU.</p><ConfirmSubmit message="Remove all sample data? Your own products and orders are not touched." className={ghost}>Remove sample data</ConfirmSubmit></form>
+            : <form action={loadSample} className="flex flex-wrap items-center gap-3"><p className="text-sm text-ink/70">Adds 8 products with stock, orders, invoices, purchases, suppliers and returns, all labelled &quot;Demo&quot;. Remove them here with one click. Sample products count toward the free plan&apos;s 100.</p><SubmitButton className={btn} pendingText="Adding">Load sample data</SubmitButton></form>}</Section>}
 
         <Section id="orgs" icon={ICON.orgs} title="Your organizations" desc="Switch between businesses you belong to.">
           <div className="flex flex-wrap gap-2">{c.orgs.map((o) => o.id === c.orgId ? <span key={o.id} className="inline-flex items-center gap-2 rounded-xl bg-brand px-3 py-2 text-sm text-white"><span aria-hidden className="h-2 w-2 rounded-full bg-emerald-300" />{o.name}</span> :
