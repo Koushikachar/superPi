@@ -25,6 +25,7 @@ export default function Privacy() {
     <p>When using Superpi, users may provide business information including:</p>
     <UL items={["Product names and descriptions", "Product categories and SKUs", "Product prices and inventory values", "Stock quantities", "Inventory adjustments and associated records", "Other information entered into inventory-related features"]} />
     <p>This information is used to provide the requested inventory management functionality.</p>
+    <p>If you connect a marketplace or a price-history service (such as Amazon, Flipkart, Shopify or Keepa), we store your access keys in encrypted form and read your listings and orders. For Amazon, Flipkart and Shopify we do not request buyer names or addresses. You can disconnect at any time.</p>
     <H3>2.4 Business AI Assistant Information</H3>
     <p>When you use the Business AI Assistant, Superpi may process:</p>
     <UL items={["Questions and prompts submitted to the assistant", "Relevant inventory and dashboard data from your account", "AI-generated responses", "Technical records associated with AI requests"]} />
@@ -32,6 +33,7 @@ export default function Privacy() {
     <p>Information necessary to answer your requests may be transmitted to and processed by that provider, subject to the provider&apos;s technical arrangements and applicable data protection requirements.</p>
     <p>Although Superpi&apos;s primary application database is hosted in India, AI-related processing may involve systems operated by an external provider.</p>
     <p>Data location, retention, and processing arrangements for external AI services may differ from those of Superpi&apos;s primary database.</p>
+    <p>If you upload a product screenshot in Product finder, the picture is sent to Google (Gemini) to read the product details. Superpi does not save the picture. On Gemini&apos;s free tier, Google may use submitted content to improve its products, and human reviewers may read it.</p>
     <p>Users should avoid entering unnecessary personal, highly sensitive, or confidential third-party information into AI prompts.</p>
     <H3>2.5 Technical and Usage Information</H3>
     <p>When you access the Services, certain technical information may be processed, including:</p>
@@ -58,6 +60,7 @@ export default function Privacy() {
     <DT t="Cloud and Infrastructure Providers">To host and maintain the application and its supporting infrastructure.</DT>
     <DT t="AI Technology Providers">To process relevant prompts and business information and generate responses through the Business AI Assistant.</DT>
     <DT t="Authentication Providers">To enable account access, including Google sign-in.</DT>
+    <DT t="Marketplaces and Services You Connect">To fetch your listings, orders and product information at your request. The product codes you look up are sent to the service you connected.</DT>
     <DT t="Technical Service Providers">To support platform maintenance, diagnostics, security, and operational functions.</DT>
     <DT t="Legal and Regulatory Authorities">Where disclosure is required or permitted by law.</DT>
     <DT t="Corporate Transaction Parties">Where information must be transferred as part of a lawful restructuring, merger, or acquisition, subject to applicable safeguards.</DT>

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Stat } from "@/components/Shell"; import { SalesChart, StatusChart } from "@/components/ChartsLazy"; import { Panel, Err } from "@/components/ui"; import { canOpen, seesSales, seesCosts } from "@/lib/access";
-import { db } from "@/lib/db"; import { ctx } from "@/lib/ctx";
+import { db } from "@/lib/db"; import { ctx } from "@/lib/ctx"; import { channelName, channelOf } from "@/lib/channels";
 export const dynamic = "force-dynamic";
 const inr = (n: number) => `₹${Math.round(n).toLocaleString("en-IN")}`;
 const ICON = { box: "M12 3 3 7.5v9L12 21l9-4.5v-9L12 3zM3 7.5l9 4.5 9-4.5M12 12v9", rupee: "M6 4h12M6 9h12M9 4c4 0 6 2 6 5s-2 5-6 5H6l8 7", chart: "M4 20V10M10 20V4M16 20v-7M22 20H2", bell: "M6 9a6 6 0 1 1 12 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 0 0 4 0" };
@@ -12,7 +12,7 @@ const quick: [string, string, string][] = [["Add product", "/products", "M12 5v1
 export default async function Dashboard({ searchParams }: { searchParams: Promise<{ range?: string; e?: string }> }) {
   const c = await ctx(), orgId = c.orgId, { range, e } = await searchParams, ok = (h: string) => canOpen(c.role, h, c.op), money = seesSales(c.role) || c.op, costs = seesCosts(c.role) || c.op, days = [7, 30, 90].includes(Number(range)) ? Number(range) : 30;
   const since = new Date(Date.now() - days * 864e5), sold = { in: ["DISPATCHED", "DELIVERED"] as ("DISPATCHED" | "DELIVERED")[] };
-  const [products, bal, byStatus, low, val, orders, top, mv] = await Promise.all([
+  const [products, bal, byStatus, low, val, orders, top, mv, refs, broken] = await Promise.all([
     db.product.count({ where: { orgId, archived: false } }),
     db.stockBalance.aggregate({ where: { orgId }, _sum: { sellable: true, reserved: true } }),
     db.order.groupBy({ by: ["status"], where: { orgId, createdAt: { gte: since } }, _count: true }),
@@ -22,7 +22,12 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     db.order.findMany({ where: { orgId, createdAt: { gte: since }, status: sold }, select: { createdAt: true, total: true } }),
     db.orderLine.groupBy({ by: ["productId"], where: { order: { orgId, createdAt: { gte: since }, status: sold } }, _sum: { qty: true }, orderBy: { _sum: { qty: "desc" } }, take: 5 }),
     db.stockMovement.findMany({ where: { orgId }, orderBy: { createdAt: "desc" }, take: 6, select: { id: true, productId: true, type: true, qty: true, createdAt: true } }),
+    db.$queryRaw<{ ref: string | null; n: bigint; draft: bigint }[]>`SELECT CASE WHEN "externalRef" LIKE '%:%' THEN split_part("externalRef", ':', 1) || ':' ELSE LEFT("externalRef", 0) END AS ref, COUNT(*) n, COUNT(*) FILTER (WHERE status = 'DRAFT') draft FROM "Order" WHERE "orgId" = ${orgId} AND "createdAt" >= ${since} AND status <> 'CANCELLED' GROUP BY 1`,
+    c.role === "OWNER" ? db.connection.findMany({ where: { orgId, lastError: { not: null } }, select: { provider: true, lastError: true } }) : [],
   ]);
+  const chan = new Map<string, { n: number; draft: number }>(); // ref: null = made here, "amazon:" = a marketplace, "" = the API
+  refs.forEach((r) => { const k = r.ref === null ? "direct" : channelOf(r.ref || "api"), x = chan.get(k) ?? { n: 0, draft: 0 }; chan.set(k, { n: x.n + Number(r.n), draft: x.draft + Number(r.draft) }); });
+  const chans = [...chan].sort((a, b) => b[1].n - a[1].n), chanMax = Math.max(1, ...chans.map(([, x]) => x.n));
   const ids = [...new Set([...top.map((t) => t.productId), ...mv.map((m) => m.productId)])];
   const names: Record<string, string> = ids.length ? Object.fromEntries((await db.product.findMany({ where: { id: { in: ids }, orgId }, select: { id: true, name: true } })).map((p) => [p.id, p.name])) : {};
   const day = (d: Date) => d.toLocaleDateString("en-CA"), byDay = new Map<string, number>();
@@ -41,6 +46,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 
     <div className="stagger mt-5 space-y-5 md:mt-6 md:space-y-6">
       <Err e={e} />
+      {broken.map((b) => <Link key={b.provider} href="/integrations" className="block rounded-xl border border-danger/30 bg-danger/10 px-4 py-2.5 text-sm text-danger">{channelName(b.provider.toLowerCase())} didn't sync: {b.lastError}. Fix it</Link>)}
       <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">{quick.filter(([, h]) => ok(h)).map(([l, h, d]) => <Link key={l} href={h} className="glass flex shrink-0 items-center gap-2 px-4 py-2.5 text-sm font-medium transition hover:-translate-y-0.5 hover:text-brand"><svg aria-hidden viewBox="0 0 24 24" className="h-4 w-4 text-brand dark:text-lavender" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>{l}</Link>)}</div>
 
       {products === 0 && <Link href="/products" className="relative flex flex-wrap items-center justify-between gap-4 overflow-hidden rounded-2xl bg-navy p-6 text-white transition hover:-translate-y-0.5">
@@ -58,6 +64,9 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       <div className={`grid gap-4 ${money ? "lg:grid-cols-[1.4fr_1fr]" : ""}`}>
         {money && <Panel title="Sales over time"><p className="-mt-2 mb-3 text-xs text-ink/60">Dispatched order totals by order date</p>{orders.length ? <SalesChart data={series} /> : <Empty>No dispatched orders in the last {days} days.</Empty>}</Panel>}
         <Panel title="Orders by status"><p className="-mt-2 mb-3 text-xs text-ink/60">Orders created in this period</p>{byStatus.length ? <StatusChart data={byStatus.map((s) => ({ s: s.status.toLowerCase(), n: s._count }))} /> : <Empty>No orders in the last {days} days.</Empty>}</Panel></div>
+
+      {chans.some(([k]) => k !== "direct") && <Panel title="Orders by channel"><p className="-mt-2 mb-3 text-xs text-ink/60">Last {days} days, without cancelled orders</p><ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{chans.map(([k, x]) => <li key={k}><Link href={ok("/orders") ? `/orders?channel=${k}` : "/dashboard"} className="block"><div className="flex justify-between text-sm"><span className="font-medium">{channelName(k)}</span><span className="tabular-nums text-ink/70">{x.n} order{x.n === 1 ? "" : "s"}</span></div>
+        <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-lavender dark:bg-white/10"><div className="h-full rounded-full bg-brand" style={{ width: `${Math.max(3, Math.round((x.n / chanMax) * 100))}%` }} /></div>{x.draft > 0 && <p className="mt-1 text-xs text-ink/65">{x.draft} waiting for you to confirm</p>}</Link></li>)}</ul></Panel>}
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Panel title="Needs reordering">{low.length ? <ul className="space-y-3">{low.map((l) => { const a = Number(l.avail), pct = Math.max(4, Math.min(100, Math.round((a / Math.max(1, l.reorder)) * 100)));

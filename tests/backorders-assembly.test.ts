@@ -13,7 +13,7 @@ describe("backorder rules (pure)", () => {
 describe("currency helpers", () => {
   it("converts rupees to a foreign unit price at the frozen rate, to 2 decimals", () => { expect(toForeign(8350, 83.5)).toBe(100); expect(toForeign(1000, 83)).toBe(12.05); expect(toForeign(0, 83)).toBe(0); });
   it("formats rupees and dollars", () => { expect(money(1234.5)).toContain("1,234.50"); expect(money(1234.5, "USD")).toContain("1,234.50"); });
-  it("offers INR first and the common foreign currencies", () => { expect(CODES[0]).toBe("INR"); expect(CODES).toContain("USD"); expect(CODES).toContain("AED"); });
+  it("offers rupees only for new customers (older foreign-currency invoices still display)", () => { expect(CODES).toEqual(["INR"]); });
 });
 const url = process.env.TEST_DATABASE_URL;
 describe.skipIf(!url)("backorders and assembly (database)", () => {

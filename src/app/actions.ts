@@ -9,11 +9,11 @@ import { expandLines } from "@/lib/kits"; import { allocateBatches, parseSerials
 import { notifyLow } from "@/lib/notify";
 import { checkPassword } from "@/lib/password";
 import { loadDemo, removeDemo } from "@/lib/demo";
-import { buildInvoice, GSTIN_RE, GST_RATES, listPrice, invNo, type InvLine } from "@/lib/gst";
+import { buildInvoice, GSTIN_RE, GST_RATES, OLD_RATES, listPrice, invNo, type InvLine } from "@/lib/gst";
 import { checkLimit } from "@/lib/plan"; import { uploadImage, imagesReady } from "@/lib/images";
 import { cookies, headers } from "next/headers";
 import { randomBytes, createHash } from "crypto";
-import { sendMail } from "@/lib/mail"; import { emailInvoicePdf, emailPurchaseOrderPdf } from "@/lib/docmail"; import { inviteEmail, shippedEmail, reminderEmail, contactEmail } from "@/lib/emailTemplate"; import { emit, emitOrder, resolveSafe, deliver, newSecret, EVENT_KEYS } from "@/lib/webhooks"; import { OPS } from "@/lib/rules"; import { firstUse } from "@/lib/idempotency"; import { CODES, invoiceFx } from "@/lib/currency"; import { fulfilBackorders, tryReserve, canDispatch } from "@/lib/backorders"; import { encrypt, encryptionReady } from "@/lib/secrets"; import { newKey } from "@/lib/apikeys"; import { validShop, pingShopify, syncShopify } from "@/lib/shopify";
+import { sendMail } from "@/lib/mail"; import { emailInvoicePdf, emailPurchaseOrderPdf } from "@/lib/docmail"; import { inviteEmail, shippedEmail, reminderEmail, contactEmail } from "@/lib/emailTemplate"; import { emit, emitOrder, resolveSafe, deliver, newSecret, EVENT_KEYS } from "@/lib/webhooks"; import { OPS } from "@/lib/rules"; import { firstUse } from "@/lib/idempotency"; import { CODES, invoiceFx } from "@/lib/currency"; import { fulfilBackorders, tryReserve, canDispatch } from "@/lib/backorders"; import { encrypt, encryptionReady } from "@/lib/secrets"; import { newKey } from "@/lib/apikeys"; import { validShop, pingShopify, cleanShop } from "@/lib/shopify";
 import { getUser } from "@/lib/auth"; import { allow as rateAllow, clientIp } from "@/lib/ratelimit";
 import { sbServer } from "@/lib/supabase";
 import type { Role } from "@prisma/client";
@@ -100,14 +100,14 @@ const safeImageLink = (v: string) => {
 export async function addProduct(fd: FormData) {
   const c = await guard(STOCK, "/products");
   const p = z.object({ sku: z.string().trim().min(1), name: z.string().trim().min(1), price: z.coerce.number().min(0), cost: z.coerce.number().min(0),
-    reorder: z.coerce.number().int().min(0), opening: z.coerce.number().int().min(0), taxRate: z.coerce.number().refine((v) => GST_RATES.includes(v)), barcode: z.string().trim().max(64).optional(), unit: z.string().trim().min(1).max(12).default("pcs"), tracking: z.enum(["NONE", "BATCH", "SERIAL"]).default("NONE"), description: z.string().trim().max(2000).optional(), imageUrl: z.string().trim().max(150_000).optional() }).safeParse(Object.fromEntries(fd));
-  if (!p.success) fail("/products", `Check the ${String(p.error.issues[0].path[0])} field`);
+    reorder: z.coerce.number().int().min(0), opening: z.coerce.number().int().min(0), taxRate: z.coerce.number().refine((v) => GST_RATES.includes(v)), hsn: z.string().trim().regex(/^(\d{4}|\d{6}|\d{8})$/), barcode: z.string().trim().max(64).optional(), unit: z.string().trim().min(1).max(12).default("pcs"), tracking: z.enum(["NONE", "BATCH", "SERIAL"]).default("NONE"), description: z.string().trim().max(2000).optional(), imageUrl: z.string().trim().max(150_000).optional() }).safeParse(Object.fromEntries(fd));
+  if (!p.success) fail("/products", p.error.issues[0].path[0] === "hsn" ? "Enter the HSN code: 4, 6 or 8 digits (it is printed on GST invoices)" : `Check the ${String(p.error.issues[0].path[0])} field`);
   const d = p.data!, w = await wh(c.orgId);
   const link = d.imageUrl ? safeImageLink(d.imageUrl) : null; if (d.imageUrl && !link) fail("/products", "That picture couldn't be used. Choose a JPG, PNG or WebP picture, or paste an https:// link. A picture is optional");
   const lim = await checkLimit(c.orgId, "products", 1); if (lim) fail("/products", lim);
   try {
     await db.$transaction(async (tx) => {
-      const pr = await tx.product.create({ data: { orgId: c.orgId, sku: d.sku, name: d.name, price: d.price, unitCost: d.cost, reorderAt: d.reorder, taxRate: d.taxRate, barcode: d.barcode || null, unit: d.unit, tracking: d.tracking, description: d.description || null, imageUrl: link } });
+      const pr = await tx.product.create({ data: { orgId: c.orgId, sku: d.sku, name: d.name, price: d.price, unitCost: d.cost, reorderAt: d.reorder, taxRate: d.taxRate, hsn: d.hsn, barcode: d.barcode || null, unit: d.unit, tracking: d.tracking, description: d.description || null, imageUrl: link } });
       await tx.stockBalance.create({ data: { orgId: c.orgId, productId: pr.id, warehouseId: w.id, sellable: d.opening } });
       if (d.opening > 0) await tx.stockMovement.create({ data: { orgId: c.orgId, productId: pr.id, warehouseId: w.id, type: "OPENING", qty: d.opening, actorId: c.user.id, idempotencyKey: `open:${pr.id}` } });
     });
@@ -323,15 +323,24 @@ export async function adjustStock(fd: FormData) {
 }
 export async function updateProduct(fd: FormData) {
   const id = String(fd.get("id")), back = `/products/${id}`, c = await guard(STOCK, back);
-  const p = z.object({ name: z.string().trim().min(1), hsn: z.string().trim().optional(), price: z.coerce.number().min(0), cost: z.coerce.number().min(0), reorder: z.coerce.number().int().min(0), taxRate: z.coerce.number().refine((v) => GST_RATES.includes(v)), barcode: z.string().trim().max(64).optional(), unit: z.string().trim().min(1).max(12).default("pcs"), tracking: z.enum(["NONE", "BATCH", "SERIAL"]).default("NONE"), description: z.string().trim().max(2000).optional() }).safeParse(Object.fromEntries(fd));
+  const p = z.object({ name: z.string().trim().min(1), hsn: z.string().trim().optional(), price: z.coerce.number().min(0), cost: z.coerce.number().min(0), reorder: z.coerce.number().int().min(0), taxRate: z.coerce.number().refine((v) => GST_RATES.includes(v) || OLD_RATES.includes(v)), barcode: z.string().trim().max(64).optional(), unit: z.string().trim().min(1).max(12).default("pcs"), tracking: z.enum(["NONE", "BATCH", "SERIAL"]).default("NONE"), description: z.string().trim().max(2000).optional() }).safeParse(Object.fromEntries(fd));
   if (!p.success) fail(back, `Check the ${String(p.error.issues[0].path[0])} field`);
-  const cur = await db.product.findFirst({ where: { id, orgId: c.orgId } }); if (cur?.isKit && p.data!.tracking !== "NONE") fail(back, "A kit has no stock of its own, so it can't be batch or serial tracked");
+  const cur = await db.product.findFirst({ where: { id, orgId: c.orgId } }); if (OLD_RATES.includes(p.data!.taxRate) && cur?.taxRate !== p.data!.taxRate) fail(back, "12% and 28% GST ended on 22 Sep 2025. Choose 0, 5, 18 or 40"); if (cur?.isKit && p.data!.tracking !== "NONE") fail(back, "A kit has no stock of its own, so it can't be batch or serial tracked");
   if (cur && p.data!.tracking === "SERIAL" && cur.tracking !== "SERIAL" && (await db.kitComponent.count({ where: { componentId: id } }))) fail(back, "This product is part of a kit, and kit parts can't be serial tracked");
   if (p.data!.tracking !== "NONE" && (await db.bundleComponent.count({ where: { orgId: c.orgId, OR: [{ bundleId: id }, { componentId: id }] } }))) fail(back, "This product is used in Assembly, which only supports plain products. Remove it from Assembly first.");
   const r = await db.product.updateMany({ where: { id, orgId: c.orgId }, data: { unit: p.data!.unit, tracking: p.data!.tracking, name: p.data!.name, hsn: p.data!.hsn || null, price: p.data!.price, unitCost: p.data!.cost, reorderAt: p.data!.reorder, taxRate: p.data!.taxRate, barcode: p.data!.barcode || null, description: p.data!.description || null } });
   if (!r.count) fail("/products", "Product not found");
   await notifyLow(c.orgId, [id]); // a changed reorder level can make a product low (or healthy) straight away
   revalidatePath("/products"); redirect(`${back}?ok=${encodeURIComponent("Saved")}`);
+}
+/** Changes the GST rate of every active product at one rate (for example all 0% or 12% products to 18%). Only future invoices change; issued ones keep their rates. */
+export async function setGstRate(fd: FormData) {
+  const c = await guard(STOCK, "/products");
+  const p = z.object({ from: z.coerce.number().int().min(0).max(100), to: z.coerce.number().refine((v) => GST_RATES.includes(v)) }).safeParse(Object.fromEntries(fd));
+  if (!p.success) fail("/products", "Choose a new GST rate: 0, 5, 18 or 40"); if (p.data!.from === p.data!.to) fail("/products", "Choose a different rate to change to");
+  const r = await db.product.updateMany({ where: { orgId: c.orgId, archived: false, taxRate: p.data!.from }, data: { taxRate: p.data!.to } });
+  await db.auditLog.create({ data: { orgId: c.orgId, actorId: c.user.id, action: "products.gst_changed", detail: { from: p.data!.from, to: p.data!.to, count: r.count } } });
+  revalidatePath("/products"); redirect(`/products?ok=${encodeURIComponent(`${r.count} products now at ${p.data!.to}% GST. Invoices already issued keep their old rates.`)}`);
 }
 export async function setArchived(fd: FormData) {
   const id = String(fd.get("id")), c = await guard(STOCK, `/products/${id}`), archived = fd.get("archived") === "1";
@@ -853,17 +862,13 @@ export async function deleteCarrier(fd: FormData) { const c = await guard(["OWNE
 const NEEDKEY = "Set APP_ENC_KEY on the server first (openssl rand -base64 32) so credentials can be stored encrypted";
 export async function saveShopify(fd: FormData) {
   const c = await guard(["OWNER"], "/integrations"); if (!encryptionReady()) fail("/integrations", NEEDKEY);
-  const shop = String(fd.get("shop") ?? "").trim().toLowerCase().replace(/^https?:\/\//, "").replace(/\/.*$/, ""), token = String(fd.get("token") ?? "").trim();
+  const shop = cleanShop(fd.get("shop")), token = String(fd.get("token") ?? "").trim();
   if (!validShop(shop) || token.length < 10) fail("/integrations", "Enter your store address (mystore.myshopify.com) and the Admin API access token");
   let bad = ""; try { await pingShopify(shop, token); } catch (e: any) { bad = e.message; } if (bad) fail("/integrations", bad);
   await db.connection.upsert({ where: { orgId_provider: { orgId: c.orgId, provider: "SHOPIFY" } }, update: { config: { shop }, secretEnc: encrypt(token), lastError: null }, create: { orgId: c.orgId, provider: "SHOPIFY", config: { shop }, secretEnc: encrypt(token) } });
   await db.auditLog.create({ data: { orgId: c.orgId, actorId: c.user.id, action: "connection.saved", detail: { provider: "SHOPIFY", shop } } }); revalidatePath("/integrations"); redirect("/integrations");
 }
 export async function deleteConnection(fd: FormData) { const c = await guard(["OWNER"], "/integrations"), prov = String(fd.get("provider")); await db.connection.deleteMany({ where: { orgId: c.orgId, provider: prov } }); await db.auditLog.create({ data: { orgId: c.orgId, actorId: c.user.id, action: "connection.removed", detail: { provider: prov } } }); revalidatePath("/integrations"); redirect("/integrations"); }
-export async function syncShopifyNow() {
-  const c = await guard(["OWNER"], "/integrations"), r = await syncShopify(c.orgId); revalidatePath("/orders"); revalidatePath("/integrations");
-  if (r.error) fail("/integrations", `Shopify sync: ${r.error}${r.created ? ` (imported ${r.created} first)` : ""}`); redirect(`/orders?ok=${encodeURIComponent(`Imported ${r.created} Shopify order(s) as drafts. ${r.skipped} skipped because a SKU didn't match or the currency isn't rupees.`)}`);
-}
 export async function setLowStockAlerts(fd: FormData) {
   const c = await guard(["OWNER"], "/settings"), email = z.string().trim().email().optional().or(z.literal("")).safeParse(fd.get("alertEmail")); if (!email.success) fail("/settings", "Enter a valid email address");
   await db.organization.update({ where: { id: c.orgId }, data: { lowStockEmails: fd.get("lowStockEmails") === "on", alertEmail: email.data || null } }); revalidatePath("/settings"); done("Low-stock alert settings saved.");

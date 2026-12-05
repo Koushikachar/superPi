@@ -1,4 +1,8 @@
-export const GST_RATES = [0, 5, 12, 18, 28];
+/** GST 2.0, from 22 Sep 2025: 0, 5, 18 and 40. The old 12% and 28% stay valid only on products that already have them, so editing one never fails; issued invoices are never changed. */
+export const GST_RATES = [0, 5, 18, 40];
+export const OLD_RATES = [12, 28];
+export const rateAllowed = (v: number, current?: number) => GST_RATES.includes(v) || (OLD_RATES.includes(v) && v === current);
+export const rateChoices = (current?: number) => (current !== undefined && OLD_RATES.includes(current) ? [...GST_RATES, current].sort((a, b) => a - b) : GST_RATES);
 export const GSTIN_RE = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
 export const STATES = ["Andhra Pradesh","Arunachal Pradesh","Assam","Bihar","Chhattisgarh","Goa","Gujarat","Haryana","Himachal Pradesh","Jharkhand","Karnataka","Kerala","Madhya Pradesh","Maharashtra","Manipur","Meghalaya","Mizoram","Nagaland","Odisha","Punjab","Rajasthan","Sikkim","Tamil Nadu","Telangana","Tripura","Uttar Pradesh","Uttarakhand","West Bengal","Andaman and Nicobar Islands","Chandigarh","Dadra and Nagar Haveli and Daman and Diu","Delhi","Jammu and Kashmir","Ladakh","Lakshadweep","Puducherry"];
 export type InvLine = { name: string; hsn: string; qty: number; rate: number; taxRate: number; taxable: number; tax: number };

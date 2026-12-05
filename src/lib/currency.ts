@@ -1,5 +1,6 @@
 export const CURRENCIES: [string, string][] = [["USD", "US dollar"], ["EUR", "Euro"], ["GBP", "Pound sterling"], ["AED", "UAE dirham"], ["SGD", "Singapore dollar"], ["AUD", "Australian dollar"], ["CAD", "Canadian dollar"], ["SAR", "Saudi riyal"]];
-export const CODES = ["INR", ...CURRENCIES.map((c) => c[0])];
+/** Superpi bills in rupees only. CURRENCIES stays so invoices made earlier in another currency still show their reference amount. */
+export const CODES = ["INR"];
 export const money = (n: number, cur = "INR") => new Intl.NumberFormat(cur === "INR" ? "en-IN" : "en-US", { style: "currency", currency: cur }).format(n);
 /** Rupee price to a foreign unit price, rounded to 2 decimals. fx = rupees per 1 unit of the foreign currency. */
 export const toForeign = (inr: number, fx: number) => Math.round((inr / fx) * 100) / 100;
