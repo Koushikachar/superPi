@@ -12,14 +12,14 @@ vi.mock("../src/lib/db", () => {
     stockBalance: { findMany: async ({ where }: any) => h.balances.filter((b) => pin(where).includes(b.productId)), deleteMany: async ({ where }: any) => { h.balances = h.balances.filter((b) => !pin(where).includes(b.productId)); }, createMany: async ({ data }: any) => { h.balances.push(...data); } },
     stockMovement: { findMany: async ({ where }: any) => h.moves.filter((m) => m.orgId === where.orgId && pin(where).includes(m.productId) && (where.type ? m.type === where.type : where.NOT ? m.type !== where.NOT.type : true)),
       deleteMany: async ({ where }: any) => { h.moves = h.moves.filter((m) => !(pin(where).includes(m.productId) && m.type === where.type)); }, createMany: async ({ data }: any) => { h.moves.push(...data); } },
-    order: { findFirst: async ({ where }: any) => h.orders.find((o) => o.id === where.id && o.orgId === where.orgId) ?? null, deleteMany: async ({ where }: any) => { h.orders = h.orders.filter((o) => !(o.id === where.id && o.orgId === where.orgId && o.status === where.status)); },
+    order: { findMany: async ({ where }: any) => h.orders.filter((o) => o.orgId === where.orgId && o.status === where.status && o.externalRef === where.externalRef && (!where.id || where.id.in.includes(o.id))), findFirst: async ({ where }: any) => h.orders.find((o) => o.id === where.id && o.orgId === where.orgId) ?? null, deleteMany: async ({ where }: any) => { h.orders = h.orders.filter((o) => !(o.id === where.id && o.orgId === where.orgId && o.status === where.status)); },
       create: async ({ data }: any) => { if (h.orders.some((o) => o.orgId === data.orgId && o.number === data.number)) throw Object.assign(new Error("dup"), { code: "P2002" }); h.orders.push(data); }, aggregate: async () => ({ _max: { number: Math.max(0, ...h.orders.map((o) => o.number)) } }) },
     orderLine: { findMany: async ({ where }: any) => h.lines.filter((l) => l.orderId === where.orderId), deleteMany: async ({ where }: any) => { h.lines = h.lines.filter((l) => l.orderId !== where.orderId); }, createMany: async ({ data }: any) => { h.lines.push(...data); } },
     auditLog: { create: async (a: any) => { h.audit.push(a.data); return { id: "a1" }; }, findFirst: async ({ where }: any) => h.audit.find((x) => x.orgId === where.orgId && x.action === where.action) ? { id: "a1", detail: h.audit.find((x) => x.action === where.action).detail } : null } };
   db.$transaction = async (f: any) => (Array.isArray(f) ? Promise.all(f) : f(db)); return { db };
 });
 import { deleteProducts, sealUndo, openUndo } from "../src/lib/purge";
-import { deleteProductQuick, undoProductDelete, deleteDraftQuick, undoOrderDelete } from "../src/app/undo-actions"; import { deleteImport } from "../src/app/(app)/products/import/actions";
+import { deleteProductQuick, undoProductDelete, deleteDraftQuick, undoOrderDelete, deleteProductsBulk, deleteDraftsBulk, undoDraftsBulk } from "../src/app/undo-actions"; import { deleteImport } from "../src/app/(app)/products/import/actions";
 const P = (id: string, sku: string) => ({ id, orgId: "o1", sku, name: sku, price: "10.00", unitCost: "5.00", taxRate: 18, createdAt: new Date().toISOString() });
 beforeEach(() => {
   vi.stubEnv("APP_ENC_KEY", randomBytes(32).toString("base64"));
@@ -70,5 +70,25 @@ describe("deleting a CSV import", () => {
   it("only for this business's imports, and only for staff who manage stock", async () => {
     h.audit.push({ orgId: "other", action: "products.imported", detail: { ids: ["p1"] } }); expect(await go(() => deleteImport(fd("a1")))).toMatch(/can't be found/);
     h.role = "ORDER_STAFF"; expect(await go(() => deleteImport(fd("a1")))).toMatch(/permission/); expect(h.products).toHaveLength(4);
+  });
+});
+describe("deleting many at once", () => {
+  it("deletes the ticked products, keeps used ones, and one Undo brings them all back", async () => {
+    h.products.push(P("p4", "NEW-2")); const r = await deleteProductsBulk(["p1", "p2", "p4", "x1"]);
+    expect(r).toMatchObject({ ok: true, msg: "2 products deleted. 1 kept because it has orders, purchases or stock changes; archive it instead." });
+    expect(h.products.map((p) => p.id).sort()).toEqual(["p2", "p3", "x1"]);
+    expect(await undoProductDelete(r.token!)).toEqual({ ok: true }); expect(h.products.map((p) => p.id).sort()).toEqual(["p1", "p2", "p3", "p4", "x1"]);
+  });
+  it("Delete all takes every product in this business only", async () => { const r = await deleteProductsBulk([], true); expect(r.msg).toMatch(/^1 product deleted\. 2 kept/); expect(h.products.map((p) => p.id).sort()).toEqual(["p2", "p3", "x1"]); });
+  it("says so when nothing could be deleted, and checks permission", async () => {
+    expect((await deleteProductsBulk(["p2"])).error).toMatch(/None of these.*archive/i); expect((await deleteProductsBulk([])).error).toMatch(/Tick/);
+    h.role = "ORDER_STAFF"; expect((await deleteProductsBulk(["p1"])).error).toMatch(/permission/); expect(h.products).toHaveLength(4);
+  });
+  it("deletes ticked drafts or all drafts, skipping confirmed and marketplace orders, and undoes them together", async () => {
+    h.orders.push({ id: "d2", orgId: "o1", number: 10, status: "DRAFT", externalRef: null });
+    const r = await deleteDraftsBulk(["d1", "d2", "c1", "m1"]); expect(r.msg).toBe("2 draft orders deleted. 2 skipped: only drafts made here can be deleted.");
+    expect(h.orders.map((o) => o.id).sort()).toEqual(["c1", "m1"]); expect((await undoDraftsBulk(r.token!)).msg).toBe("2 orders are back");
+    expect(h.orders.map((o) => o.id).sort()).toEqual(["c1", "d1", "d2", "m1"]);
+    const all = await deleteDraftsBulk([], true); expect(all.msg).toMatch(/^2 draft orders deleted/); expect(h.orders.map((o) => o.id).sort()).toEqual(["c1", "m1"]);
   });
 });
