@@ -25,7 +25,7 @@ export default function RazorpayCheckout({ paymentId, mode, interval, amountLabe
       if (!r.ok) { if (o.info) setFail(o.info); else setMsg(o.error ?? "Couldn't start the payment. Please try again."); setBusy(false); return; }
       await loadCheckout();
       const rzp = new window.Razorpay({
-        key: o.keyId, name: "Superpi", description: o.description, prefill: o.prefill, theme: { color: "#2563EB" }, retry: { enabled: true, max_count: 3 },
+        key: o.keyId, name: "Superpi", description: o.description, prefill: o.prefill, theme: { color: "#4335CF" }, retry: { enabled: true, max_count: 3 },
         ...(o.mode === "auto" ? { subscription_id: o.subscriptionId } : { order_id: o.orderId, amount: o.amount, currency: o.currency }),
         handler: async (resp: Record<string, string>) => {
           setMsg("Confirming your payment…");

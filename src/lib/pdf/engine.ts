@@ -61,4 +61,4 @@ export class Doc {
   }
 }
 export { rupeesInWords } from "../words";
-export const money = (n: number) => `\u20b9${n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+export { inr as money } from "../gst";

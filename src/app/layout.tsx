@@ -2,7 +2,7 @@ import "./globals.css";
 import ThemeScript from "@/components/ThemeScript"; import ConsentProvider from "@/components/ConsentProvider";
 import CookieNotice from "@/components/CookieNotice"; import { ToastProvider } from "@/components/Toaster"; import Analytics from "@/components/Analytics";
 import { sans } from "@/lib/fonts";
-export const viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#0F172A" };
+export const viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#14162F" };
 export const metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
   title: { default: "Superpi: inventory management for ecommerce sellers", template: "%s · Superpi" },
