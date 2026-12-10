@@ -81,7 +81,7 @@ export default function Home() {
       </section>
 
       <section aria-label="Marketplaces" className="mx-auto max-w-6xl px-4 sm:px-6"><div className="glass flex flex-wrap items-center justify-center gap-x-10 gap-y-3 px-6 py-5 text-center">
-        <span className="text-sm text-ink/60">For sellers on</span>{["Amazon", "Flipkart", "Meesho", "Shopify"].map((m) => <span key={m} className="text-lg font-bold tracking-tight text-ink/70">{m}</span>)}<span className="text-sm text-ink/60">Shopify connects today. The rest are coming soon</span></div></section>
+        <span className="text-sm text-ink/60">For sellers on</span>{["Amazon", "Flipkart", "Meesho", "Shopify"].map((m) => <span key={m} className="text-lg font-bold tracking-tight text-ink/70">{m}</span>)}<span className="text-sm text-ink/60">Shopify and Meesho work today. Amazon and Flipkart are coming soon</span></div></section>
 
       <section className="mx-auto max-w-6xl px-4 py-24 sm:px-6">
         <div className="max-w-2xl"><p className="text-sm font-semibold uppercase tracking-wider text-brand">Everything for everyday stock work</p><h2 className="mt-3 text-[32px] font-bold leading-tight tracking-tight md:text-5xl">Done carefully, so you don&rsquo;t have to.</h2></div>
