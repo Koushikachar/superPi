@@ -8,8 +8,8 @@ const ROLE_LABEL: Record<string, string> = { OWNER: "Owner", INVENTORY_MANAGER: 
 const ROLE_HINT: Record<string, string> = { INVENTORY_MANAGER: "Products, stock, purchases and orders", ORDER_STAFF: "Orders and customers", ACCOUNTANT: "Invoices, bills and payments", ANALYST: "Read-only reports" };
 const ICON = { plan: "M12 2 2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5", team: "M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM22 19v-1a4 4 0 0 0-3-3.9M16 4.1a3 3 0 0 1 0 5.8",
   biz: "M3 21h18M5 21V7l7-4 7 4v14M9 9h1M14 9h1M9 13h1M14 13h1M9 17h6", bell: "M6 9a6 6 0 1 1 12 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 0 0 4 0", orgs: "M4 6h16M4 12h16M4 18h10" };
-const Meter = ({ label, used, max }: { label: string; used: number; max: number }) => { const pct = Math.min(100, Math.round((used / max) * 100));
-  return <div><div className="flex justify-between text-sm"><span>{label}</span><span className="tabular-nums text-ink/70">{used} of {max}</span></div>
+const Meter = ({ label, used, max }: { label: string; used: number; max: number }) => { const pct = Number.isFinite(max) ? Math.min(100, Math.round((used / max) * 100)) : 0;
+  return <div><div className="flex justify-between text-sm"><span>{label}</span><span className="tabular-nums text-ink/70">{used} of {Number.isFinite(max) ? max : "no limit"}</span></div>
     <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-lavender dark:bg-white/10" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={max} aria-valuenow={used}><div className={`h-full rounded-full transition-[width] duration-700 ${pct >= 90 ? "bg-turmeric" : "bg-brand"}`} style={{ width: `${pct}%` }} /></div></div>; };
 const initial = (s: string) => (s.trim()[0] ?? "?").toUpperCase();
 /** One titled block of settings, with an icon and a one-line description. `id` is the anchor the section menu jumps to. */
