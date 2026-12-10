@@ -1,11 +1,9 @@
-import localFont from "next/font/local";
+import { Plus_Jakarta_Sans } from "next/font/google";
 
-/** Noto Sans (brand book: Bold for headlines, Regular for body and UI). Self-hosted, so no visitor data goes to a font CDN. */
-export const sans = localFont({
-    src: "../fonts/noto-sans-latin-wght-normal.woff2",
-    weight: "100 900",
+/** Plus Jakarta Sans: friendly, modern SaaS face. next/font downloads it at build time and serves it from this site, so no visitor data goes to a font CDN. */
+export const sans = Plus_Jakarta_Sans({
+    subsets: ["latin"],
     display: "swap",
     variable: "--font-sans",
     fallback: ["system-ui", "Segoe UI", "Roboto", "sans-serif"],
 });
-

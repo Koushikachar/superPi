@@ -32,7 +32,7 @@ export function Trend({ data, label = "Revenue", zoom = false }: { data: { d: st
 }
 export function Heatmap({ a }: { a: Analytics }) {
   const max = Math.max(1, ...a.heat.flat());
-  return <div className="overflow-x-auto"><table className="w-full min-w-[420px] border-separate border-spacing-1 text-center text-xs"><thead><tr><th /><>{a.BLK.map((b) => <th key={b} className="pb-1 font-medium text-ink/70">{b}</th>)}</></tr></thead><tbody>{a.DAY.map((d, i) => <tr key={d}><th className="pr-2 text-right font-medium text-ink/70">{d}</th>{a.heat[i].map((v, j) => <td key={j} title={`${d}, ${a.BLK[j]}: ${v} orders`} className="h-9 rounded-md tabular-nums" style={{ background: `rgba(67,53,207,${v ? 0.12 + 0.78 * (v / max) : 0.05})`, color: v / max > 0.55 ? "#fff" : "#0f172a" }}>{v || ""}</td>)}</tr>)}</tbody></table></div>;
+  return <div className="overflow-x-auto"><table className="w-full min-w-[420px] border-separate border-spacing-1 text-center text-xs"><thead><tr><th /><>{a.BLK.map((b) => <th key={b} className="pb-1 font-medium text-ink/70">{b}</th>)}</></tr></thead><tbody>{a.DAY.map((d, i) => <tr key={d}><th className="pr-2 text-right font-medium text-ink/70">{d}</th>{a.heat[i].map((v, j) => <td key={j} title={`${d}, ${a.BLK[j]}: ${v} orders`} className="h-9 rounded-md tabular-nums" style={{ background: `rgba(37,99,235,${v ? 0.12 + 0.78 * (v / max) : 0.05})`, color: v / max > 0.55 ? "#fff" : "#0f172a" }}>{v || ""}</td>)}</tr>)}</tbody></table></div>;
 }
 export { Spark } from "./Spark";
 export const Note = ({ children }: { children: ReactNode }) => <p className="rounded-xl border border-turmeric/40 bg-turmeric/10 px-4 py-2 text-sm text-ink/80">{children}</p>;

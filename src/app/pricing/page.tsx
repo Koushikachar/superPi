@@ -21,7 +21,7 @@ export default function Pricing() {
           <div className="relative flex items-center justify-between"><h2 id="plan-h" className="text-xl font-bold">Free Forever</h2><span className="soon-light">Launch offer</span></div>
           <p className="relative mt-3 text-5xl font-bold tabular-nums">₹0<span className="text-base font-normal text-ink/70"> / forever</span></p>
           <ul className="relative mt-6 space-y-2.5 text-sm">{[`${p.products} products`, `${p.members} people: 1 owner + ${p.members - 1} members`, `${p.locations} ${p.locations === 1 ? "location" : "locations"} (warehouse)`, "Every feature included"].map((x) => <li key={x} className="flex gap-2"><span aria-hidden className="font-bold text-brand">✓</span>{x}</li>)}</ul>
-          <Link href="/register" className="relative mt-7 block rounded-xl bg-brand px-5 py-3 text-center font-semibold text-white shadow-[0_6px_20px_rgba(67,53,207,.35)] transition hover:bg-brandDark active:scale-[.98]">Get started</Link>
+          <Link href="/register" className="relative mt-7 block rounded-xl bg-brand px-5 py-3 text-center font-semibold text-white shadow-[0_6px_20px_rgba(37,99,235,.35)] transition hover:bg-brandDark active:scale-[.98]">Get started</Link>
           <p className="relative mt-2 text-center text-xs text-ink/70">No card needed</p></section>
       </div>
       <section className="glass mt-12 p-6 md:p-8"><h2 className="text-xl font-bold">Everything included</h2><ul className="mt-4 grid gap-x-8 gap-y-2 text-sm sm:grid-cols-2">{included.map((x) => <li key={x} className="flex gap-2"><span aria-hidden className="text-brand">✓</span>{x}</li>)}</ul></section>
