@@ -48,16 +48,17 @@ export async function deleteProductsBulk(ids: string[], all = false): Promise<De
   const token = sealIfSmall("product", c.orgId, r.snap);
   return { ok: true, token, msg: `${plural(r.deleted.length, "product", "products")} deleted.${k ? ` ${k} kept because ${k === 1 ? "it has" : "they have"} orders, purchases or stock changes; archive ${k === 1 ? "it" : "them"} instead.` : ""}${token ? "" : " Too many to undo."}` };
 }
+// shortcut: Delete all takes 200 drafts per press so one request stays inside the server time limit; batch the deletes if shops keep more drafts
 export async function deleteDraftsBulk(ids: string[], all = false): Promise<Del> {
   const c = await who(SALES); if (!c) return NO;
-  const list = all ? (await db.order.findMany({ where: { orgId: c.orgId, status: "DRAFT", externalRef: null }, select: { id: true }, take: 2000 })).map((o: { id: string }) => o.id) : [...new Set((Array.isArray(ids) ? ids : []).map(String))].slice(0, 500);
+  const list = all ? (await db.order.findMany({ where: { orgId: c.orgId, status: "DRAFT", externalRef: null }, select: { id: true }, take: 200 })).map((o: { id: string }) => o.id) : [...new Set((Array.isArray(ids) ? ids : []).map(String))].slice(0, 500);
   if (!list.length) return { ok: false, error: all ? "There are no draft orders to delete" : "Tick the orders you want to delete" };
   const snaps: DraftSnap[] = []; let skipped = 0;
   for (const id of list) { const r = await deleteDraft(c.orgId, id); if (r.ok) snaps.push(r.snap); else skipped++; }
   if (!snaps.length) return { ok: false, error: "None of these can be deleted. Only draft orders made here can be; cancel the others" };
   await db.auditLog.create({ data: { orgId: c.orgId, actorId: c.user.id, action: "orders.deleted", detail: { orders: snaps.map((s) => s.order.number).slice(0, 200), count: snaps.length } } }); refresh();
   const token = sealIfSmall("orders", c.orgId, snaps);
-  return { ok: true, token, msg: `${plural(snaps.length, "draft order", "draft orders")} deleted.${skipped ? ` ${skipped} skipped: only drafts made here can be deleted.` : ""}${token ? "" : " Too many to undo."}` };
+  return { ok: true, token, msg: `${plural(snaps.length, "draft order", "draft orders")} deleted.${skipped ? ` ${skipped} skipped: only drafts made here can be deleted.` : ""}${all && list.length === 200 ? " Press Delete all again for the rest." : ""}${token ? "" : " Too many to undo."}` };
 }
 export async function undoDraftsBulk(token: string): Promise<Del> {
   const c = await who(SALES); if (!c) return NO; const s = openUndo(token, "orders", c.orgId) as DraftSnap[] | null; if (!s) return { ok: false, error: "Undo has expired" };

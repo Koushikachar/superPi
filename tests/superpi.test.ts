@@ -5,8 +5,8 @@ import { join } from "path";
 const read = (p: string) => readFileSync(p, "utf8");
 const walk = (d: string): string[] => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : /\.(ts|tsx)$/.test(p) ? [p] : []; });
 
-const counts = { products: 0, members: 0, invites: 0, warehouses: 0 };
-vi.mock("@/lib/db", () => ({ db: { product: { count: async () => counts.products }, membership: { count: async () => counts.members }, invitation: { count: async () => counts.invites }, warehouse: { count: async () => counts.warehouses } } }));
+const counts = { products: 0, members: 0, invites: 0, warehouses: 0, owner: "someone@shop.in" };
+vi.mock("@/lib/db", () => ({ db: { product: { count: async () => counts.products }, membership: { count: async () => counts.members, findFirst: async () => ({ user: { email: counts.owner } }) }, invitation: { count: async () => counts.invites }, warehouse: { count: async () => counts.warehouses } } }));
 const signOut = vi.fn(async () => ({ error: null })), exchange = vi.fn(async (_c: string) => ({ error: null as null | { message: string } }));
 vi.mock("@/lib/supabase", () => ({ sbServer: async () => ({ auth: { signOut, exchangeCodeForSession: exchange } }) }));
 
@@ -28,6 +28,11 @@ describe("free plan for everyone", () => {
     expect(await checkLimit("o", "products", 1)).toMatch(/100 products/);
     expect(await checkLimit("o", "members", 1)).toMatch(/1 owner and 2 members/);
     expect(await checkLimit("o", "locations", 1)).toMatch(/1 warehouse/);
+  });
+  it("the platform owner's own businesses have no product limit; others keep 100", async () => {
+    const { checkLimit, usage } = await import("../src/lib/plan"); vi.stubEnv("PLATFORM_ADMIN_EMAILS", "Boss@Superpi.tech, ops@superpi.tech");
+    Object.assign(counts, { products: 5000, owner: "boss@superpi.tech" }); expect(await checkLimit("o", "products", 500)).toBeNull(); expect((await usage("o")).products).toBe(Infinity);
+    Object.assign(counts, { owner: "someone@shop.in" }); expect(await checkLimit("o", "products", 1)).toMatch(/100 products/); vi.unstubAllEnvs();
   });
   it("a CSV import that would cross 100 is refused as a whole", async () => {
     const { checkLimit } = await import("../src/lib/plan");

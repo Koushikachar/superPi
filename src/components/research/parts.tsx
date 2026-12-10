@@ -1,3 +1,4 @@
+import ResearchAsk from "./ResearchAsk"; import { aiReady } from "@/lib/ai";
 import Link from "next/link"; import type { ReactNode } from "react";
 import { Shell } from "@/components/Shell"; import { inp, btn, Panel } from "@/components/ui"; import { ctx } from "@/lib/ctx";
 import { RANGES, parseFilters, loadAnalytics, qs, type Analytics, type Filters as Flt } from "@/lib/research";
@@ -41,5 +42,5 @@ export function Filters({ f, states, action }: { f: Flt; states: string[]; actio
 /** Shared frame for every "your store" tab: signs the person in, reads the filters, loads the numbers once. */
 export async function DataPage({ tab, sp, children }: { tab: string; sp: Promise<{ range?: string; state?: string }>; children: (a: Analytics) => ReactNode }) {
   const c = await ctx(), f = parseFilters(await sp), a = await loadAnalytics(c.orgId, f), label = TABS.find((t) => t[0] === tab)?.[1] ?? "Research";
-  return <Shell title={`Research: ${label}`} active="Research" admin={c.op}><Tabs active={tab} q={qs(f)} /><Filters f={f} states={a.states} action={`/research${TABS.find((t) => t[0] === tab)?.[2] ?? ""}`} />{!a.hasData ? <Panel title="No orders in this period"><p className="text-sm text-ink/70">Trends are built from your own orders. Confirm or dispatch some orders (or load the sample data in Settings) and this page fills in. You can also explore <Link href="/research/ideas" className="text-brand underline">new product ideas</Link> without any orders.</p></Panel> : children(a)}</Shell>;
+  return <Shell title={`Research: ${label}`} active="Research" admin={c.op}><Tabs active={tab} q={qs(f)} />{tab === "overview" && <ResearchAsk ready={aiReady()} />}<Filters f={f} states={a.states} action={`/research${TABS.find((t) => t[0] === tab)?.[2] ?? ""}`} />{!a.hasData ? <Panel title="No orders in this period"><p className="text-sm text-ink/70">Trends are built from your own orders. Confirm or dispatch some orders (or load the sample data in Settings) and this page fills in. You can also explore <Link href="/research/ideas" className="text-brand underline">new product ideas</Link> without any orders.</p></Panel> : children(a)}</Shell>;
 }
