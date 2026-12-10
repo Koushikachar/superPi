@@ -5,7 +5,7 @@
  *  Email-safe on purpose: tables + inline styles, no images (so nothing is blocked), the logo tile is plain HTML; gradients fall back to solid bgcolor in Outlook.
  *  Every dynamic value goes through esc(); links only ever allow http(s) (or a {{ .Placeholder }} for Supabase). */
 
-export const C = { ink: "#14162F", brand: "#4335CF", brandDark: "#3428A8", teal: "#6457E8", turmeric: "#F0A202", mist: "#F8F8FD", danger: "#C2410C", text: "#3B3D5C", muted: "#6B6D8A", line: "#E3E1F5", soft: "#F8F8FD" } as const;
+export const C = { ink: "#0F172A", brand: "#2563EB", brandDark: "#1D4ED8", teal: "#3B82F6", turmeric: "#F0A202", mist: "#F8FAFC", danger: "#C2410C", text: "#3B3D5C", muted: "#6B6D8A", line: "#E3E1F5", soft: "#F8FAFC" } as const;
 const FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif";
 
 export const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
@@ -21,10 +21,10 @@ export const para = (html: string) => `<p style="margin:0 0 16px;font-size:16px;
 
 export function button(label: string, url: string) {
   const href = hrefOf(url); if (!href) return "";
-  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:10px 0 8px;"><tr><td align="center" bgcolor="${C.brand}" style="border-radius:12px;background-color:${C.brand};background-image:linear-gradient(180deg,#6457E8 0%,#4335CF 100%);box-shadow:0 6px 16px rgba(67,53,207,.35);"><a href="${href}" target="_blank" style="display:inline-block;padding:15px 32px;font-family:${FONT};font-size:16px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:12px;">${esc(label)}&nbsp;&rarr;</a></td></tr></table>`;
+  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:10px 0 8px;"><tr><td align="center" bgcolor="${C.brand}" style="border-radius:12px;background-color:${C.brand};background-image:linear-gradient(180deg,#3B82F6 0%,#2563EB 100%);box-shadow:0 6px 16px rgba(37,99,235,.35);"><a href="${href}" target="_blank" style="display:inline-block;padding:15px 32px;font-family:${FONT};font-size:16px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:12px;">${esc(label)}&nbsp;&rarr;</a></td></tr></table>`;
 }
 export function pill(text: string, tone: "ok" | "warn" | "danger" | "info" = "info") {
-  const t = { ok: ["#E8E5FF", "#3428A8"], warn: ["#FEF3C7", "#92400E"], danger: ["#FFEDD5", "#9A3412"], info: ["#E8E5FF", "#4335CF"] }[tone];
+  const t = { ok: ["#E7EFFE", "#1D4ED8"], warn: ["#FEF3C7", "#92400E"], danger: ["#FFEDD5", "#9A3412"], info: ["#E7EFFE", "#2563EB"] }[tone];
   return `<span style="display:inline-block;padding:4px 10px;border-radius:999px;background:${t[0]};color:${t[1]};font-size:11px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;white-space:nowrap;">${esc(text)}</span>`;
 }
 /** A grey label/value card. Values are HTML: escape them with esc() before passing them in. */
@@ -54,9 +54,9 @@ export function emailLayout(o: Layout): string {
 <style>@media only screen and (max-width:620px){.wrap{width:100%!important}.px{padding-left:22px!important;padding-right:22px!important}.h1{font-size:25px!important}}</style></head>
 <body style="margin:0;padding:0;background:${C.mist};font-family:${FONT};-webkit-text-size-adjust:100%;">${pre}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${C.mist};"><tr><td align="center" style="padding:32px 12px 40px;">
-<table role="presentation" class="wrap" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:600px;background:#ffffff;border:1px solid #E3E1F5;border-radius:24px;overflow:hidden;box-shadow:0 18px 48px rgba(20,22,47,.12);">
-<tr><td class="px" bgcolor="${C.ink}" style="background-color:${C.ink};background-image:radial-gradient(circle at 100% 0%,rgba(67,53,207,.85) 0%,rgba(67,53,207,0) 55%),radial-gradient(circle at 0% 120%,rgba(100,87,232,.45) 0%,rgba(100,87,232,0) 50%);padding:26px 36px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
-<td><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="44" height="44" align="center" bgcolor="${C.brand}" style="width:44px;height:44px;border-radius:12px;background:${C.brand};color:#ffffff;font-family:Georgia,'Times New Roman',serif;font-size:28px;font-weight:700;line-height:44px;box-shadow:0 6px 16px rgba(67,53,207,.5);">&pi;</td><td style="padding-left:12px;font-family:${FONT};font-size:24px;font-weight:800;letter-spacing:-.6px;color:#ffffff;">superpi</td></tr></table></td>
+<table role="presentation" class="wrap" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:600px;background:#ffffff;border:1px solid #E3E1F5;border-radius:24px;overflow:hidden;box-shadow:0 18px 48px rgba(15,23,42,.12);">
+<tr><td class="px" bgcolor="${C.ink}" style="background-color:${C.ink};background-image:radial-gradient(circle at 100% 0%,rgba(37,99,235,.85) 0%,rgba(37,99,235,0) 55%),radial-gradient(circle at 0% 120%,rgba(59,130,246,.45) 0%,rgba(59,130,246,0) 50%);padding:26px 36px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+<td><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="44" height="44" align="center" bgcolor="${C.brand}" style="width:44px;height:44px;border-radius:12px;background:${C.brand};color:#ffffff;font-family:Georgia,'Times New Roman',serif;font-size:28px;font-weight:700;line-height:44px;box-shadow:0 6px 16px rgba(37,99,235,.5);">&pi;</td><td style="padding-left:12px;font-family:${FONT};font-size:24px;font-weight:800;letter-spacing:-.6px;color:#ffffff;">superpi</td></tr></table></td>
 ${o.from ? `<td align="right" style="font-family:${FONT};font-size:13px;font-weight:600;color:rgba(255,255,255,.88);">${esc(o.from)}</td>` : ""}</tr></table></td></tr>
 <tr><td class="px" style="padding:36px 36px 30px;font-family:${FONT};">
 ${o.eyebrow ? `<div style="margin-bottom:14px;">${pill(o.eyebrow, o.eyebrowTone ?? "ok")}</div>` : ""}

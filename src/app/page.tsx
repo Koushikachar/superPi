@@ -24,7 +24,7 @@ const tone = (c: string) => c.startsWith("+") ? "text-emerald-600 dark:text-emer
 function HeroScreen() {
   return <div className="relative mx-auto w-full max-w-[560px]" role="img" aria-label="Superpi dashboard showing 721 units available, ₹40,722 in sales, a rising sales chart and a low-stock alert for Black T-shirt, 3 units left">
     <div aria-hidden className="absolute -inset-10 -z-10 rounded-full bg-brand/25 blur-3xl" />
-    <div className="overflow-hidden rounded-2xl border border-white/10 bg-navy text-white shadow-[0_30px_80px_rgba(20,22,47,.45)] animate-pop">
+    <div className="overflow-hidden rounded-2xl border border-white/10 bg-navy text-white shadow-[0_30px_80px_rgba(15,23,42,.45)] animate-pop">
       <div className="flex items-center gap-1.5 border-b border-white/10 px-4 py-3"><span className="h-2.5 w-2.5 rounded-full bg-white/20" /><span className="h-2.5 w-2.5 rounded-full bg-white/20" /><span className="h-2.5 w-2.5 rounded-full bg-white/20" /><span className="ml-3 text-xs text-white/50">superpi · Dashboard</span></div>
       <div className="grid grid-cols-[52px_1fr] sm:grid-cols-[120px_1fr]">
         <div className="space-y-1.5 border-r border-white/10 p-2.5 text-[11px] text-white/60 sm:p-3">{["Dashboard", "Products", "Inventory", "Orders", "Invoices"].map((n, i) => <div key={n} className={`flex items-center gap-2 rounded-lg px-2 py-1.5 ${i === 0 ? "bg-brand text-white" : ""}`}><span className="h-1.5 w-1.5 shrink-0 rounded-full bg-current" /><span className="hidden sm:inline">{n}</span></div>)}</div>
@@ -35,7 +35,7 @@ function HeroScreen() {
         </div>
       </div>
     </div>
-    <div className="absolute -bottom-6 left-2 flex items-center gap-3 rounded-2xl border border-edge/70 bg-surface/90 px-4 py-3 text-sm shadow-[0_16px_40px_rgba(20,22,47,.18)] backdrop-blur animate-float sm:-left-8" style={{ animationDelay: "1s" }}>
+    <div className="absolute -bottom-6 left-2 flex items-center gap-3 rounded-2xl border border-edge/70 bg-surface/90 px-4 py-3 text-sm shadow-[0_16px_40px_rgba(15,23,42,.18)] backdrop-blur animate-float sm:-left-8" style={{ animationDelay: "1s" }}>
       <span className="grid h-9 w-9 place-items-center rounded-xl bg-turmeric/20 text-[#B4690E] dark:text-turmeric"><I d={ICON.bell} /></span><span><b className="block">Low-stock alert</b><span className="text-ink/70">Black T-shirt · 3 units left</span></span></div>
     <div className="absolute -right-2 -top-5 hidden items-center gap-2 rounded-full border border-edge/70 bg-surface/90 px-3 py-1.5 text-xs font-semibold shadow-lg backdrop-blur animate-float sm:flex" style={{ animationDelay: "2.2s" }}><span className="h-2 w-2 rounded-full bg-emerald-500" />Order #1043 reserved</div>
   </div>;
@@ -73,7 +73,7 @@ export default function Home() {
           <h1 className="mt-6 text-[44px] font-bold leading-[1.02] tracking-tight sm:text-6xl lg:text-7xl">Know what&rsquo;s<br /><span className="text-gradient">in stock.</span></h1>
           <p className="mt-6 max-w-lg text-lg leading-relaxed text-ink/70">Manage your ecommerce inventory in one place with Superpi. Keep product and stock records organised as your catalogue grows.</p>
           <div className="mt-9 flex flex-wrap items-center gap-3">
-            <Link href="/register" className="group inline-flex items-center gap-2 rounded-xl bg-brand px-6 py-3.5 font-semibold text-white shadow-[0_10px_30px_rgba(67,53,207,.4)] transition hover:-translate-y-0.5 hover:bg-brandDark active:translate-y-0">Get started free<span aria-hidden className="transition-transform group-hover:translate-x-1">→</span></Link>
+            <Link href="/register" className="group inline-flex items-center gap-2 rounded-xl bg-brand px-6 py-3.5 font-semibold text-white shadow-[0_10px_30px_rgba(37,99,235,.4)] transition hover:-translate-y-0.5 hover:bg-brandDark active:translate-y-0">Get started free<span aria-hidden className="transition-transform group-hover:translate-x-1">→</span></Link>
             <Link href="/login" className="glass px-6 py-3.5 font-medium transition-colors hover:bg-surface/70">Sign in</Link></div>
           <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-ink/70">{["No card needed", "Sign up with Google", "Works on your phone"].map((x) => <li key={x} className="flex items-center gap-2"><span aria-hidden className="grid h-5 w-5 place-items-center rounded-full bg-lavender text-[11px] font-bold text-brand dark:bg-white/10 dark:text-lavender">✓</span>{x}</li>)}</ul>
         </div>
@@ -100,7 +100,7 @@ export default function Home() {
       <section id="how" className="mx-auto max-w-6xl px-4 pb-24 sm:px-6">
         <h2 className="text-center text-[32px] font-bold tracking-tight md:text-5xl">Up and running in minutes</h2>
         <ol className="relative mt-14 grid gap-6 md:grid-cols-3"><span aria-hidden className="absolute left-[16%] right-[16%] top-6 hidden h-px bg-gradient-to-r from-transparent via-brand/40 to-transparent md:block" />
-          {steps.map(([t, d], i) => <li key={t} className="relative text-center"><span className="relative mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-brand text-lg font-bold text-white shadow-[0_8px_24px_rgba(67,53,207,.35)]">{i + 1}</span><h3 className="mt-5 text-lg font-bold">{t}</h3><p className="mx-auto mt-2 max-w-xs text-ink/70">{d}</p></li>)}</ol>
+          {steps.map(([t, d], i) => <li key={t} className="relative text-center"><span className="relative mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-brand text-lg font-bold text-white shadow-[0_8px_24px_rgba(37,99,235,.35)]">{i + 1}</span><h3 className="mt-5 text-lg font-bold">{t}</h3><p className="mx-auto mt-2 max-w-xs text-ink/70">{d}</p></li>)}</ol>
       </section>
 
       <section className="relative mx-3 mb-10 max-w-6xl overflow-hidden rounded-3xl bg-navy text-white md:mx-auto">

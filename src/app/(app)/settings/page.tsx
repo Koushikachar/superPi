@@ -35,7 +35,7 @@ export default async function Settings({ searchParams }: { searchParams: Promise
     <div className="relative mt-4 overflow-hidden rounded-2xl bg-navy p-5 text-white animate-rise md:mt-6 md:p-6">
       <span aria-hidden className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-brand/60 blur-3xl" />
       <div className="relative flex flex-wrap items-center gap-4">
-        <span aria-hidden className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-brandLight to-brand text-xl font-bold shadow-[0_8px_24px_rgba(67,53,207,.5)]">{initial(me)}</span>
+        <span aria-hidden className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-brandLight to-brand text-xl font-bold shadow-[0_8px_24px_rgba(37,99,235,.5)]">{initial(me)}</span>
         <div className="min-w-0 flex-1"><p className="truncate text-lg font-semibold">{me}</p><p className="truncate text-sm text-white/65">{c.user.email} · {ROLE_LABEL[c.role] ?? c.role} at {c.orgName}</p></div>
         <div className="flex flex-wrap gap-2"><Link href="/security" className="rounded-xl border border-white/20 px-3 py-2 text-sm transition hover:bg-white/10">Two-step sign-in</Link>
           <form action="/auth/signout" method="post"><SubmitButton className="rounded-xl bg-white px-3 py-2 text-sm font-semibold text-navy transition hover:bg-lavender">Sign out</SubmitButton></form></div></div></div>
