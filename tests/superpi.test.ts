@@ -192,6 +192,6 @@ describe("Superpi brand", () => {
     expect(read("src/app/contact/page.tsx")).toMatch(/name="subject"/); expect(read("src/app/sitemap.ts")).toMatch(/"\/about"/);
   });
   it("brand assets exist", () => { for (const p of ["public/brand/superpi-logo.png", "public/brand/superpi-logo-light.png", "public/brand/superpi-mark.png", "public/brand/pwa-512.png", "src/app/icon.png", "src/fonts/noto-sans-latin-wght-normal.woff2"]) expect(existsSync(p), p).toBe(true); });
-  it("uses the blue theme colours, and no old indigo is left in the code", () => { const t = read("tailwind.config.ts"); for (const c of ["#0F172A", "#2563EB", "#E7EFFE", "#F8FAFC"]) expect(t.includes(c), c).toBe(true); expect(walk("src").filter((f) => /#4335CF|#14162F/i.test(read(f)))).toEqual([]); });
+  it("uses the brand book colours", () => { const t = read("tailwind.config.ts"); for (const c of ["#14162F", "#4335CF", "#E8E5FF", "#F8F8FD"]) expect(t.includes(c), c).toBe(true); });
   it("the home page draws its screens in HTML: no old screenshots, no pricing button", () => { const h = read("src/app/page.tsx"); expect(h).not.toMatch(/\/images\//); expect(h).not.toMatch(/See pricing/); expect(existsSync("public/images/reports.webp")).toBe(false); });
 });

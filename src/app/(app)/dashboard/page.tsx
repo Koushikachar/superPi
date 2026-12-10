@@ -41,7 +41,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     <header className="animate-rise flex flex-wrap items-end justify-between gap-4 md:pr-14">
       <div><p className="text-sm text-ink/60">{now.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Kolkata" })} · {c.orgName}</p>
         <h1 className="mt-1 text-[28px] font-bold leading-tight tracking-tight md:text-4xl">Good {part}{first ? `, ${first}` : ""}</h1></div>
-      <nav aria-label="Date range" className="glass flex gap-1 p-1">{[7, 30, 90].map((d) => <Link key={d} href={`/dashboard?range=${d}`} aria-current={d === days ? "true" : undefined} className={`rounded-xl px-3.5 py-1.5 text-sm transition ${d === days ? "bg-brand font-semibold text-white shadow-[0_4px_12px_rgba(37,99,235,.35)]" : "text-ink/70 hover:bg-surface/70"}`}>{d} days</Link>)}</nav>
+      <nav aria-label="Date range" className="glass flex gap-1 p-1">{[7, 30, 90].map((d) => <Link key={d} href={`/dashboard?range=${d}`} aria-current={d === days ? "true" : undefined} className={`rounded-xl px-3.5 py-1.5 text-sm transition ${d === days ? "bg-brand font-semibold text-white shadow-[0_4px_12px_rgba(67,53,207,.35)]" : "text-ink/70 hover:bg-surface/70"}`}>{d} days</Link>)}</nav>
     </header>
 
     <div className="stagger mt-5 space-y-5 md:mt-6 md:space-y-6">

@@ -9,7 +9,7 @@ import { expandLines } from "@/lib/kits"; import { allocateBatches, parseSerials
 import { notifyLow } from "@/lib/notify";
 import { checkPassword } from "@/lib/password";
 import { loadDemo, removeDemo } from "@/lib/demo";
-import { buildInvoice, GSTIN_RE, GST_RATES, OLD_RATES, listPrice, invNo, type InvLine } from "@/lib/gst";
+import { nextNumbered } from "@/lib/numbering"; import { buildInvoice, GSTIN_RE, GST_RATES, OLD_RATES, listPrice, invNo, type InvLine } from "@/lib/gst";
 import { checkLimit } from "@/lib/plan"; import { uploadImage, imagesReady } from "@/lib/images";
 import { cookies, headers } from "next/headers";
 import { randomBytes, createHash } from "crypto";
@@ -168,11 +168,11 @@ export async function createOrder(fd: FormData) {
   if (prs.length !== want.size) fail("/orders", "One of the products wasn't found");
   const pl = crec?.priceListId ? await db.priceList.findFirst({ where: { id: crec.priceListId, orgId: c.orgId } }) : null, pct = pl ? Number(pl.percent) : 0; // the customer's price list, if any
   const unit = (p: (typeof prs)[number]) => (pl ? listPrice(Number(p.price), pct) : Number(p.price));
-  const created = await db.$transaction(async (tx) => {
+  const created = await nextNumbered(() => db.$transaction(async (tx) => {
     const last = await tx.order.aggregate({ where: { orgId: c.orgId }, _max: { number: true } });
     return tx.order.create({ data: { orgId: c.orgId, number: (last._max.number ?? 0) + 1, customer: cname, customerId: crec?.id ?? null, total: Math.round(prs.reduce((t, p) => t + Math.round(unit(p) * 100) * want.get(p.id)!, 0)) / 100,
       lines: { create: prs.map((p) => ({ productId: p.id, qty: want.get(p.id)!, unitPrice: unit(p) })) } } });
-  });
+  }));
   await emitOrder("order.created", c.orgId, created.id);
   revalidatePath("/orders"); redirect("/orders");
 }
@@ -473,13 +473,13 @@ export async function createInvoice(fd: FormData) {
   const fx = await invoiceFx(c.orgId, O.customerRec?.currency ?? "INR"); // the rate is frozen on the invoice, so later rate changes never alter it
   let invId = "";
   try {
-    invId = await db.$transaction(async (tx) => {
+    invId = await nextNumbered(() => db.$transaction(async (tx) => {
       const last = await tx.invoice.aggregate({ where: { orgId: c.orgId }, _max: { number: true } });
       const inv = await tx.invoice.create({ data: { orgId: c.orgId, number: (last._max.number ?? 0) + 1, orderId: O.id, customerName: O.customer, customerGstin: O.customerRec?.gstin ?? null, customerAddress: O.customerRec?.address ?? null,
         customerState: cs, intraState: intra, currency: fx.currency, fxRate: fx.rate, lines: calc.lines, subtotal: calc.subtotal, taxTotal: calc.tax, total: calc.total, dueOn: new Date(Date.now() + 15 * 864e5) } });
       await tx.auditLog.create({ data: { orgId: c.orgId, actorId: c.user.id, action: "invoice.created", detail: { invoice: inv.number, order: O.number } } });
       return inv.id;
-    });
+    }));
   } catch (e: any) { if (e.code !== "P2002") throw e; const ex = await db.invoice.findFirst({ where: { orderId: O.id, orgId: c.orgId } }); if (ex) redirect(`/invoices/${ex.id}`); throw e; }
   { const inv = await db.invoice.findUnique({ where: { id: invId } }); if (inv) await emit(c.orgId, "invoice.created", { id: inv.id, number: inv.number, order: O.number, customer: O.customer, subtotal: Number(inv.subtotal), tax: Number(inv.taxTotal), total: Number(inv.total) }); }
   revalidatePath("/invoices"); redirect(`/invoices/${invId}`);

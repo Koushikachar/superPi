@@ -1,8 +1,9 @@
+import { inr } from "@/lib/gst";
 import Link from "next/link"; import { notFound } from "next/navigation";
 import { Shell } from "@/components/Shell"; import { Err, Panel, Table, ghost } from "@/components/ui"; import ActionForm from "@/components/ActionForm";
 import { db } from "@/lib/db"; import { ctx } from "@/lib/ctx"; import { CHANNELS, isChannel, type Skip } from "@/lib/channels"; import { connOf, listingsOf } from "@/lib/connections"; import { stockSnapshot } from "@/lib/stockview"; import { addListing, syncNow } from "../actions";
 export const dynamic = "force-dynamic";
-const rs = (n: number | null) => (n === null ? "—" : `₹${n.toLocaleString("en-IN")}`);
+const rs = (n: number | null) => (n === null ? "—" : inr(n));
 /** Everything on sale on one marketplace, next to what Superpi says you have. */
 export default async function ChannelPage({ params, searchParams }: { params: Promise<{ channel: string }>; searchParams: Promise<{ page?: string }> }) {
   const c = await ctx(), { channel } = await params, { page } = await searchParams; if (!isChannel(channel) || channel === "meesho" || c.role !== "OWNER") notFound();

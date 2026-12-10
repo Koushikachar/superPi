@@ -64,7 +64,7 @@ export default function About() {
 
       <section className="mx-auto max-w-6xl px-4 pb-12 text-center sm:px-6"><h2 className="text-[28px] font-bold md:text-4xl">Start Managing Smarter</h2>
         <p className="mx-auto mt-3 max-w-xl text-ink/70">Whether you&apos;re organizing your first products or managing an expanding inventory, Superpi is here to make inventory management simpler.</p>
-        <div className="mt-6 flex flex-wrap justify-center gap-3"><Link href="/register" className="rounded-xl bg-brand px-6 py-3 font-semibold text-white shadow-[0_8px_24px_rgba(37,99,235,.35)] transition hover:-translate-y-0.5 hover:bg-brandDark">Get started free</Link><Link href="/contact" className="glass px-6 py-3 font-medium transition-colors hover:bg-surface/70">Contact us</Link></div>
+        <div className="mt-6 flex flex-wrap justify-center gap-3"><Link href="/register" className="rounded-xl bg-brand px-6 py-3 font-semibold text-white shadow-[0_8px_24px_rgba(67,53,207,.35)] transition hover:-translate-y-0.5 hover:bg-brandDark">Get started free</Link><Link href="/contact" className="glass px-6 py-3 font-medium transition-colors hover:bg-surface/70">Contact us</Link></div>
         <p className="mt-8 text-sm font-semibold text-ink/60">Superpi — {LEGAL.tagline}</p></section>
     </main><SiteFooter /></div>;
 }

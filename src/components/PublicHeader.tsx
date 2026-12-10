@@ -11,7 +11,7 @@ export default function PublicHeader({ current }: { current?: "pricing" | "conta
       {current !== "pricing" && <Link href="/pricing" className={`${link} hidden min-[420px]:block`}>Pricing</Link>}
       {current !== "contact" && <Link href="/contact" className={`${link} hidden sm:block`}>Contact</Link>}
       <Link href="/login" className={link}>Sign in</Link>
-      <Link href="/register" className="rounded-xl bg-brand px-3 py-2 font-semibold text-white shadow-[0_4px_14px_rgba(37,99,235,.35)] transition hover:bg-brandDark active:scale-[.98] md:px-4"><span className="sm:hidden">Sign up</span><span className="hidden sm:inline">Get started</span></Link>
+      <Link href="/register" className="rounded-xl bg-brand px-3 py-2 font-semibold text-white shadow-[0_4px_14px_rgba(67,53,207,.35)] transition hover:bg-brandDark active:scale-[.98] md:px-4"><span className="sm:hidden">Sign up</span><span className="hidden sm:inline">Get started</span></Link>
       <ThemeToggle className="!h-10 !w-10" />
     </nav></header>;
 }
